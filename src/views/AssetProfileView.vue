@@ -1,7 +1,7 @@
 <template>
   <div>
     <Teleport defer to="#page-title-aside">
-      <span v-if="info.regularMarketTime">{{ t('lastUpdated', { time: formatUpdatedAt(info.regularMarketTime) }) }}</span>
+      <span v-if="info.regularMarketTime && !quoteLoading">{{ t('lastUpdated', { time: formatUpdatedAt(info.regularMarketTime) }) }}</span>
     </Teleport>
     <div>
       <Teleport defer to="#page-title-actions">
@@ -18,7 +18,8 @@
         />
       </Teleport>
       <div class="flex items-center">
-        <p class="text-muted-color">{{ info.fullName }}</p>
+        <Skeleton v-if="quoteLoading" width="12rem" height="0.875rem" class="my-[3px]" />
+        <p v-else class="text-muted-color">{{ info.fullName }}</p>
       </div>
       <div class="chart-container">
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-8">
@@ -28,7 +29,15 @@
                 <div>
                   <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="flex flex-col">
-                      <div class="flex flex-wrap items-end gap-2">
+                      <!-- 載入中：價格、漲跌、交易時間各一條 skeleton，高度貼近實際文字，載入完不跳動 -->
+                      <div v-if="quoteLoading" class="flex flex-col gap-2" aria-hidden="true">
+                        <div class="flex items-end gap-3">
+                          <Skeleton width="9rem" height="2.5rem" />
+                          <Skeleton width="7rem" height="1.25rem" class="mb-1" />
+                        </div>
+                        <Skeleton width="11rem" height="0.75rem" />
+                      </div>
+                      <div v-else class="flex flex-wrap items-end gap-2">
                         <div class="text-4xl font-light tracking-tight tabular-nums inline-flex items-baseline">
                           <span>{{ splitPriceForEmphasis(info.regularMarketPrice).main }}</span>
                           <span>{{ splitPriceForEmphasis(info.regularMarketPrice).fraction }}</span>
@@ -50,7 +59,7 @@
                           <span>(--)</span>
                         </div>
                       </div>
-                      <p v-if="marketTimeText" class="mt-1 text-xs text-muted-color">{{ marketTimeText }}</p>
+                      <p v-if="marketTimeText && !quoteLoading" class="mt-1 text-xs text-muted-color">{{ marketTimeText }}</p>
                     </div>
 
                   <div class="chart-toolbar">
@@ -258,8 +267,14 @@
                   </div>
 
                   <div class="mt-2">
+                    <!-- 載入中：同圖表高度的 skeleton（1D 另外等當日 5 分線） -->
+                    <Skeleton
+                      v-if="chartLoading"
+                      width="100%"
+                      :height="chartType === 'candlestick' ? `${candleHeight}px` : '300px'"
+                    />
                     <highcharts
-                      v-if="chartType === 'area'"
+                      v-else-if="chartType === 'area'"
                       :options="highAreaOptions"
                       style="width: 100%; height: 300px;"
                     />
@@ -296,7 +311,10 @@
                   <dl class="mt-5 grid grid-cols-1 gap-x-8 text-xs sm:grid-cols-2">
                     <div v-for="row in quoteStatsRows" :key="row.label" class="flex items-baseline justify-between gap-4 border-b border-surface py-2">
                       <dt class="whitespace-nowrap text-muted-color">{{ t(row.label) }}</dt>
-                      <dd class="whitespace-nowrap font-medium text-right">{{ row.value }}</dd>
+                      <dd class="whitespace-nowrap font-medium text-right">
+                        <Skeleton v-if="quoteLoading" width="5rem" height="0.75rem" />
+                        <template v-else>{{ row.value }}</template>
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -452,7 +470,8 @@
                       :class="index === companyKeyStatsRows.length - 1 ? '' : 'border-b border-surface'"
                     >
                       <span>{{ t(row.label) }}</span>
-                      <span class="font-medium text-right">{{ row.value }}</span>
+                      <Skeleton v-if="companyInfoLoading" width="4rem" height="0.875rem" />
+                      <span v-else class="font-medium text-right">{{ row.value }}</span>
                     </div>
 
                     <p
@@ -464,8 +483,15 @@
                   </div>
 
                   <!-- 公司簡介 -->
+                  <div v-if="companyInfoLoading" class="flex flex-col gap-2 pt-3" aria-hidden="true">
+                    <Skeleton width="5rem" height="0.75rem" class="mb-1" />
+                    <Skeleton width="100%" height="0.75rem" />
+                    <Skeleton width="100%" height="0.75rem" />
+                    <Skeleton width="100%" height="0.75rem" />
+                    <Skeleton width="70%" height="0.75rem" />
+                  </div>
                   <div
-                    v-if="companyInfo.longBusinessSummary"
+                    v-else-if="companyInfo.longBusinessSummary"
                     class="pt-3"
                   >
                     <p class="text-xs font-medium text-muted-color">{{ t('companySummary') }}</p>
@@ -589,6 +615,10 @@ const fundHoldingsTabOptions = computed(() => [
 
 const rawQuotes = ref([])
 const rawIntradayQuotes = ref([])
+// 報價＋5 年日線、當日 5 分線各自的載入狀態；換股票時一開始就是載入中，畫面不會先閃上一檔的數字
+const quoteLoading = ref(true)
+const intradayLoading = ref(false)
+const chartLoading = computed(() => quoteLoading.value || (currentRange.value === '1d' && intradayLoading.value))
 
 const info = reactive({
   fullName: '',
@@ -1599,6 +1629,7 @@ async function fetchChartData(targetSymbol) {
   // 一次抓取最大區間（5年）的原始資料，各時間範圍按鈕改為在前端切片計算，避免每次切換都重打 API
   const { period1, period2 } = periodRange('5y')
   const activeSymbol = String(targetSymbol || symbol.value || '').toUpperCase()
+  quoteLoading.value = true
 
   try {
     const data = await api.get(`/api/yahoo/chart?symbol=${encodeURIComponent(activeSymbol)}&period1=${period1}&period2=${period2}`)
@@ -1637,6 +1668,8 @@ async function fetchChartData(targetSymbol) {
     if (compareSymbols.value.length) {
       setComparisonNotice('comparisonLoadFailed')
     }
+  } finally {
+    if (requestId === mainRequestId) quoteLoading.value = false
   }
 }
 
@@ -1645,6 +1678,7 @@ async function fetchIntradayChartData(targetSymbol) {
   const requestId = ++intradayRequestId
   const { period1, period2 } = getIntradayPeriodRange()
   const activeSymbol = String(targetSymbol || symbol.value || '').toUpperCase()
+  intradayLoading.value = true
 
   try {
     const data = await api.get(`/api/yahoo/chart?symbol=${encodeURIComponent(activeSymbol)}&period1=${period1}&period2=${period2}&interval=5m`)
@@ -1655,6 +1689,8 @@ async function fetchIntradayChartData(targetSymbol) {
     if (requestId !== intradayRequestId) return
     rawIntradayQuotes.value = []
     console.error('取得當日走勢資料失敗:', error)
+  } finally {
+    if (requestId === intradayRequestId) intradayLoading.value = false
   }
 }
 

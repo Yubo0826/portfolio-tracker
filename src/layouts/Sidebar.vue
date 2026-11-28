@@ -4,7 +4,9 @@
     <template #[wrapperSlot]>
       <aside
         class="sidebar"
-        :class="persistent ? ['sidebar--persistent', { 'sidebar--collapsed': collapsed }] : 'sidebar--drawer'"
+        :class="persistent ? ['sidebar--persistent', { 'sidebar--collapsed': collapsed, 'sidebar--peek': peeking }] : 'sidebar--drawer'"
+        @mouseover="onPeekOver"
+        @mouseleave="endPeek"
       >
         <div class="sidebar-top">
           <div class="sidebar-top-row">
@@ -20,14 +22,17 @@
               v-if="persistent"
               type="button"
               class="sidebar-collapse-btn"
-              :aria-label="collapsed ? t('expandSidebar') : t('collapseSidebar')"
-              v-tooltip.right="{ value: collapsed ? t('expandSidebar') : t('collapseSidebar'), showDelay: 500 }"
-              @click="toggleCollapsed"
+              :aria-label="pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar')"
+              v-tooltip.right="{ value: pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar'), showDelay: 500 }"
+              @click="onToggle"
             >
-              <!-- ponytail: 側欄面板圖示內嵌 SVG（lucide panel-left），線寬與 lucide-icons.css 一致 -->
+              <!-- ponytail: 側欄面板圖示內嵌 SVG（lucide panel-left-open / panel-left-close），線寬與 lucide-icons.css 一致；
+                   箭頭指向按下去會發生的事：收合中 → 向右（展開），展開中 → 向左（收合） -->
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="4" />
                 <path d="M9 3v18" />
+                <path v-if="pinnedCollapsed" d="m14 9 3 3-3 3" />
+                <path v-else d="m16 15-3-3 3-3" />
               </svg>
             </button>
           </div>
@@ -177,8 +182,31 @@ const userMenu = ref()
 const userMenuVisible = ref(false)
 const sidebarSections = computed(() => buildSidebarSections(t))
 const { isCollapsed, toggleCollapsed } = useSidebarCollapse()
-// 收合只作用在桌面版固定側欄
-const collapsed = computed(() => props.persistent && isCollapsed.value)
+// 使用者設定的收合狀態（只作用在桌面版固定側欄）
+const pinnedCollapsed = computed(() => props.persistent && isCollapsed.value)
+
+// 收合時滑鼠移上去暫時展開（疊在內容上，不推擠主內容）；移開就收回。
+// 延遲 150ms 才展開，避免滑鼠只是路過左邊緣就彈出來
+const peeking = ref(false)
+let peekTimer
+// 用 mouseover 才知道滑鼠目前在哪個子元素：停在收合按鈕上不觸發（那顆是「固定展開」，不該先被 hover 展開）
+const onPeekOver = (e) => {
+  if (!pinnedCollapsed.value || peeking.value) return
+  clearTimeout(peekTimer)
+  peekTimer = null
+  if (e.target.closest('.sidebar-collapse-btn')) return
+  peekTimer = setTimeout(() => { peeking.value = true }, 150)
+}
+const endPeek = () => {
+  clearTimeout(peekTimer)
+  peeking.value = false
+}
+const onToggle = () => {
+  endPeek()
+  toggleCollapsed()
+}
+// 畫面上是否呈現收合（暫時展開時視同展開：顯示文字、關閉 tooltip）
+const collapsed = computed(() => pinnedCollapsed.value && !peeking.value)
 
 const userInitial = computed(() => (props.userDisplayName || '?').charAt(0).toUpperCase())
 
@@ -317,6 +345,13 @@ const goDashboard = () => {
   transition-delay: 0.1s;
 }
 
+/* 收合時 hover 暫時展開：只改側欄自己的寬度（主內容的 --sidebar-width 不變），疊在內容上方並加陰影 */
+.sidebar--persistent.sidebar--peek {
+  width: calc(var(--sidebar-expanded-width, 272px) - 24px);
+  z-index: 50;
+  box-shadow: 0 12px 40px -8px rgba(15, 23, 42, 0.35);
+}
+
 .sidebar-collapse-btn {
   display: flex;
   align-items: center;
@@ -415,7 +450,7 @@ const goDashboard = () => {
   text-decoration: none;
   font-size: 13px;
   font-weight: 400;
-  transition: background-color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .menu-item-left {
@@ -436,9 +471,12 @@ const goDashboard = () => {
   transition: color 0.15s ease;
 }
 
-.menu-item:hover i,
-.menu-item.active i {
+.menu-item:hover i {
   color: var(--sidebar-active-text);
+}
+
+.menu-item.active i {
+  color: var(--p-primary-color);
 }
 
 .menu-item-icon {
@@ -447,14 +485,15 @@ const goDashboard = () => {
   flex-shrink: 0;
 }
 
-/* 圓角矩形導覽：hover 疊 8% 前景色；目前所在頁填 12% 中性灰並略加粗，不帶主色 */
+/* 圓角矩形導覽：hover 疊 8% 前景色；目前所在頁用主題色（淡主色底＋主色文字與 icon，
+   淺色主色 #a37600、深色 #ffb800）並略加粗 */
 .menu-item:hover {
   background-color: var(--sidebar-hover-bg);
 }
 
 .menu-item.active {
-  background-color: var(--sidebar-active-bg);
-  color: var(--sidebar-active-text);
+  background-color: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  color: var(--p-primary-color);
   font-weight: 500;
 }
 

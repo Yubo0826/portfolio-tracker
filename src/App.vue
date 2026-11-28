@@ -390,7 +390,8 @@ const menuItems = computed(() => {
     list.push({ separator: true })
     list.push({ label: t('logout'), icon: 'pi pi-sign-out', command: async () => {
       await auth.logout()
-      if (route.meta.requiresAuth) router.replace({ name: 'home' })
+      // 登出一律回 landing：停在原頁會直接換成展示帳號的資料，容易誤以為自己的資料被改了
+      router.replace({ name: 'home' })
     } })
   } else {
     list.push({ separator: true })
