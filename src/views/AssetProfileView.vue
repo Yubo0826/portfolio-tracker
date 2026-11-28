@@ -41,7 +41,7 @@
                         <div class="text-4xl font-light tracking-tight tabular-nums inline-flex items-baseline">
                           <span>{{ splitPriceForEmphasis(info.regularMarketPrice).main }}</span>
                           <span>{{ splitPriceForEmphasis(info.regularMarketPrice).fraction }}</span>
-                          <span class="ml-1.5 text-[0.4em] font-normal tracking-normal text-muted-color">{{ splitPriceForEmphasis(info.regularMarketPrice).code }}</span>
+                          <span class="ml-1.5 text-sm font-normal tracking-normal text-muted-color">{{ splitPriceForEmphasis(info.regularMarketPrice).code }}</span>
                         </div>
 
                         <div
@@ -63,71 +63,6 @@
                     </div>
 
                   <div class="chart-toolbar">
-                      <Button
-                        size="small"
-                        text
-                        severity="secondary"
-                        aria-haspopup="menu"
-                        :aria-expanded="chartTypeMenuOpen"
-                        @click="chartTypeMenu.toggle($event)"
-                      >
-                        <i :class="activeChartType.icon" aria-hidden="true"></i>
-                        <span class="font-medium">{{ activeChartType.label }}</span>
-                        <i class="pi text-xs" :class="chartTypeMenuOpen ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
-                      </Button>
-                      <Menu
-                        ref="chartTypeMenu"
-                        :model="chartTypeMenuItems"
-                        popup
-                        @show="chartTypeMenuOpen = true"
-                        @hide="chartTypeMenuOpen = false"
-                      />
-
-                      <template v-if="chartType === 'candlestick'">
-                        <span class="toolbar-divider hidden sm:block" aria-hidden="true"></span>
-                        <div v-if="currentRange !== '1d'" class="seg candle-period" role="group" :aria-label="t('candlePeriod')">
-                          <button
-                            v-for="option in candlePeriodOptions"
-                            :key="option.value"
-                            type="button"
-                            class="seg__btn"
-                            :class="{ 'is-active': candlePeriod === option.value }"
-                            :aria-pressed="candlePeriod === option.value"
-                            @click="candlePeriod = option.value"
-                          >
-                            {{ option.label }}
-                          </button>
-                        </div>
-                        <MultiSelect
-                          v-model="selectedIndicators"
-                          :options="indicatorGroups"
-                          optionLabel="label"
-                          optionValue="id"
-                          optionGroupLabel="label"
-                          optionGroupChildren="items"
-                          :optionDisabled="option => option.needsVolume && !hasVolume"
-                          :placeholder="t('indicators')"
-                          :maxSelectedLabels="0"
-                          :selectedItemsLabel="`${t('indicators')} ({0})`"
-                          :showToggleAll="false"
-                          size="small"
-                          class="indicator-select"
-                          :aria-label="t('indicators')"
-                        >
-                          <!-- 外觀比照左邊的圖表類型按鈕（文字按鈕＋圖示＋箭頭），不用輸入框樣式 -->
-                          <template #value>
-                            <span class="inline-flex items-center gap-2">
-                              <i class="pi pi-wave-pulse" aria-hidden="true"></i>
-                              <span class="font-medium">{{ t('indicators') }}</span>
-                              <span v-if="selectedIndicators.length" class="indicator-count">{{ selectedIndicators.length }}</span>
-                            </span>
-                          </template>
-                          <template #dropdownicon>
-                            <i class="pi pi-chevron-down" aria-hidden="true"></i>
-                          </template>
-                        </MultiSelect>
-                      </template>
-
                       <!-- 我的交易：圖上的買賣點與平均成本線 -->
                       <Button
                         v-if="symbolTrades.length && !(chartType === 'area' && isComparing)"
@@ -141,96 +76,6 @@
                         <span class="font-medium">{{ t('myTrades') }}</span>
                       </Button>
 
-                      <Button
-                        v-if="chartType === 'area'"
-                        size="small"
-                        text
-                        severity="secondary"
-                        aria-haspopup="dialog"
-                        :aria-expanded="comparePopoverOpen"
-                        @click="comparePopover.toggle($event)"
-                      >
-                        <i class="pi pi-chart-line" aria-hidden="true"></i>
-                        <span class="font-medium">{{ t('compareAssets') }}</span>
-                        <i class="pi text-xs" :class="comparePopoverOpen ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
-                      </Button>
-                      <Popover
-                        ref="comparePopover"
-                        @show="onComparePopoverShow"
-                        @hide="comparePopoverOpen = false"
-                      >
-                        <div class="compare-popover">
-                          <div class="flex items-center gap-1">
-                            <IconField class="flex-1">
-                              <InputIcon class="pi pi-search" />
-                              <InputText
-                                ref="compareSearchInput"
-                                v-model="compareQuery"
-                                :placeholder="t('inputSymbol')"
-                                :aria-label="t('inputSymbol')"
-                                fluid
-                              />
-                            </IconField>
-                            <Button
-                              v-if="compareQuery"
-                              icon="pi pi-times"
-                              text
-                              rounded
-                              severity="secondary"
-                              size="small"
-                              :aria-label="t('clear')"
-                              v-tooltip.top="{ value: t('clear'), showDelay: 500 }"
-                              @click="compareQuery = ''; compareSearchInput?.$el?.focus()"
-                            />
-                          </div>
-
-                          <div class="compare-popover-heading">
-                            <span>{{ t(compareQuery.trim() ? 'compareAssets' : 'relatedStocks') }}</span>
-                            <span>{{ t('comparisonLimitHint', { max: MAX_COMPARE_SYMBOLS }) }}</span>
-                          </div>
-
-                          <Listbox
-                            :modelValue="compareSymbols"
-                            :options="compareOptions"
-                            optionLabel="symbol"
-                            optionValue="symbol"
-                            multiple
-                            :metaKeySelection="false"
-                            :optionDisabled="item => !isCardCompared(item.symbol) && !canAddRecommendationSymbol(item.symbol)"
-                            :emptyMessage="t(compareQuery.trim() ? 'noResults' : (recommendationErrorKey || 'recommendationEmpty'))"
-                            :ariaLabel="t('compareAssets')"
-                            scrollHeight="20rem"
-                            class="w-full !border-0 !bg-transparent !shadow-none"
-                            @update:modelValue="onCompareListChange"
-                          >
-                            <template #option="{ option }">
-                              <div class="flex w-full min-w-0 items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                  <div class="font-medium">{{ option.symbol }}</div>
-                                  <div class="truncate text-xs text-muted-color">{{ option.name }}</div>
-                                </div>
-                                <div v-if="Number.isFinite(option.regularMarketPrice)" class="shrink-0 text-right">
-                                  <div class="font-medium">{{ Number(option.regularMarketPrice).toFixed(2) }}</div>
-                                  <div class="text-xs font-medium" :class="recommendationGrowthClass(option.regularMarketChangePercent)">
-                                    {{ formatSignedNumber(option.regularMarketChangePercent) }}%
-                                  </div>
-                                </div>
-                                <i v-if="isCardCompared(option.symbol)" class="pi pi-check shrink-0 text-xs" aria-hidden="true"></i>
-                              </div>
-                            </template>
-                          </Listbox>
-
-                          <div v-if="compareSymbols.length" class="compare-popover-footer">
-                            <Button
-                              size="small"
-                              text
-                              severity="secondary"
-                              :label="t('clearComparisons')"
-                              @click="clearComparisonSymbols"
-                            />
-                          </div>
-                        </div>
-                      </Popover>
                   </div>
                   </div>
 
@@ -266,6 +111,189 @@
                     </button>
                   </div>
 
+                  <!-- 走勢圖上方一列：左邊圖表控制（圖表類型、K 線週期與指標、對比標的），右邊時間範圍（同儀表板）；
+                       「我的交易」留在卡片右上角 -->
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <div class="chart-toolbar chart-toolbar--left">
+                        <Button
+                          size="small"
+                          text
+                          severity="secondary"
+                          aria-haspopup="menu"
+                          :aria-expanded="chartTypeMenuOpen"
+                          @click="chartTypeMenu.toggle($event)"
+                        >
+                          <i :class="activeChartType.icon" aria-hidden="true"></i>
+                          <span class="font-medium">{{ activeChartType.label }}</span>
+                          <i class="pi text-xs" :class="chartTypeMenuOpen ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
+                        </Button>
+                        <Menu
+                          ref="chartTypeMenu"
+                          :model="chartTypeMenuItems"
+                          popup
+                          @show="chartTypeMenuOpen = true"
+                          @hide="chartTypeMenuOpen = false"
+                        />
+
+                        <template v-if="chartType === 'candlestick'">
+                          <span class="toolbar-divider hidden sm:block" aria-hidden="true"></span>
+                          <div v-if="currentRange !== '1d'" class="seg candle-period" role="group" :aria-label="t('candlePeriod')">
+                            <button
+                              v-for="option in candlePeriodOptions"
+                              :key="option.value"
+                              type="button"
+                              class="seg__btn"
+                              :class="{ 'is-active': candlePeriod === option.value }"
+                              :aria-pressed="candlePeriod === option.value"
+                              @click="candlePeriod = option.value"
+                            >
+                              {{ option.label }}
+                            </button>
+                          </div>
+                          <MultiSelect
+                            v-model="selectedIndicators"
+                            :options="indicatorGroups"
+                            optionLabel="label"
+                            optionValue="id"
+                            optionGroupLabel="label"
+                            optionGroupChildren="items"
+                            :optionDisabled="option => option.needsVolume && !hasVolume"
+                            :placeholder="t('indicators')"
+                            :maxSelectedLabels="0"
+                            :selectedItemsLabel="`${t('indicators')} ({0})`"
+                            :showToggleAll="false"
+                            size="small"
+                            class="indicator-select"
+                            :aria-label="t('indicators')"
+                          >
+                            <!-- 外觀比照左邊的圖表類型按鈕（文字按鈕＋圖示＋箭頭），不用輸入框樣式 -->
+                            <template #value>
+                              <span class="inline-flex items-center gap-2">
+                                <i class="pi pi-wave-pulse" aria-hidden="true"></i>
+                                <span class="font-medium">{{ t('indicators') }}</span>
+                                <span v-if="selectedIndicators.length" class="indicator-count">{{ selectedIndicators.length }}</span>
+                              </span>
+                            </template>
+                            <template #dropdownicon>
+                              <i class="pi pi-chevron-down" aria-hidden="true"></i>
+                            </template>
+                          </MultiSelect>
+                        </template>
+
+
+                        <Button
+                          v-if="chartType === 'area'"
+                          size="small"
+                          text
+                          severity="secondary"
+                          aria-haspopup="dialog"
+                          :aria-expanded="comparePopoverOpen"
+                          @click="comparePopover.toggle($event)"
+                        >
+                          <i class="pi pi-chart-line" aria-hidden="true"></i>
+                          <span class="font-medium">{{ t('compareAssets') }}</span>
+                          <i class="pi text-xs" :class="comparePopoverOpen ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
+                        </Button>
+                        <!-- 樣式同「切換投資組合」下拉選單（PortfolioPicker）：標題＋小搜尋框、勾勾在左、選中不加底色、底部動作列 -->
+                        <Popover
+                          ref="comparePopover"
+                          :pt="{ root: { class: '!rounded-xl' }, content: { class: '!p-0' } }"
+                          @show="onComparePopoverShow"
+                          @hide="comparePopoverOpen = false"
+                        >
+                          <div class="compare-popover">
+                            <div class="px-4 pt-4 pb-2.5">
+                            <div class="mb-2.5 text-base font-semibold">{{ t('compareAssets') }}</div>
+                            <div class="flex items-center gap-1">
+                              <IconField class="flex-1">
+                                <InputIcon class="pi pi-search" />
+                                <InputText
+                                  ref="compareSearchInput"
+                                  v-model="compareQuery"
+                                  size="small"
+                                  :placeholder="t('inputSymbol')"
+                                  :aria-label="t('inputSymbol')"
+                                  fluid
+                                />
+                              </IconField>
+                              <Button
+                                v-if="compareQuery"
+                                icon="pi pi-times"
+                                text
+                                rounded
+                                severity="secondary"
+                                size="small"
+                                :aria-label="t('clear')"
+                                v-tooltip.top="{ value: t('clear'), showDelay: 500 }"
+                                @click="compareQuery = ''; compareSearchInput?.$el?.focus()"
+                              />
+                            </div>
+                            </div>
+
+                            <div class="compare-popover-heading">
+                              <span>{{ t(compareQuery.trim() ? 'compareAssets' : 'relatedStocks') }}</span>
+                              <span>{{ t('comparisonLimitHint', { max: MAX_COMPARE_SYMBOLS }) }}</span>
+                            </div>
+
+                            <Listbox
+                              :modelValue="compareSymbols"
+                              :options="compareOptions"
+                              optionLabel="symbol"
+                              optionValue="symbol"
+                              multiple
+                              :metaKeySelection="false"
+                              :optionDisabled="item => !isCardCompared(item.symbol) && !canAddRecommendationSymbol(item.symbol)"
+                              :emptyMessage="t(compareQuery.trim() ? 'noResults' : (recommendationErrorKey || 'recommendationEmpty'))"
+                              :ariaLabel="t('compareAssets')"
+                              scrollHeight="20rem"
+                              class="compare-listbox w-full !border-0 !bg-transparent !shadow-none"
+                              @update:modelValue="onCompareListChange"
+                            >
+                              <template #option="{ option }">
+                                <div class="flex w-full min-w-0 items-center gap-2.5">
+                                  <i class="pi pi-check w-4 shrink-0 text-sm" :class="{ invisible: !isCardCompared(option.symbol) }" aria-hidden="true"></i>
+                                  <div class="min-w-0 flex-1">
+                                    <div class="font-medium">{{ option.symbol }}</div>
+                                    <div class="truncate text-xs text-muted-color">{{ option.name }}</div>
+                                  </div>
+                                  <div v-if="Number.isFinite(option.regularMarketPrice)" class="shrink-0 text-right">
+                                    <div class="font-medium">{{ Number(option.regularMarketPrice).toFixed(2) }}</div>
+                                    <div class="text-xs font-medium" :class="recommendationGrowthClass(option.regularMarketChangePercent)">
+                                      {{ formatSignedNumber(option.regularMarketChangePercent) }}%
+                                    </div>
+                                  </div>
+                                </div>
+                              </template>
+                            </Listbox>
+
+                            <div v-if="compareSymbols.length" class="mx-3 flex flex-col border-t border-surface py-2">
+                              <button
+                                type="button"
+                                class="-mx-1 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] font-normal text-muted-color cursor-pointer outline-none hover:bg-emphasis hover:text-color focus-visible:bg-emphasis"
+                                @click="clearComparisonSymbols"
+                              >
+                                <i class="pi pi-times w-4 shrink-0 text-sm" aria-hidden="true"></i>{{ t('clearComparisons') }}
+                              </button>
+                            </div>
+                          </div>
+                        </Popover>
+                  </div>
+                  <div class="range-tabs justify-end" role="group" :aria-label="t('timeRange')">
+                    <button
+                      v-for="option in rangeOptionsWithGrowth"
+                      :key="option.value"
+                      type="button"
+                      class="range-tabs__btn"
+                      :class="{ 'is-active': currentRange === option.value }"
+                      :aria-pressed="currentRange === option.value"
+                      v-tooltip.top="{ value: option.growth === null ? '--' : `${formatSignedNumber(option.growth)}%`, showDelay: 300 }"
+                      @click="currentRange = option.value"
+                    >
+                      {{ option.label }}
+                    </button>
+                  </div>
+                  </div>
+
                   <div class="mt-2">
                     <!-- 載入中：同圖表高度的 skeleton（1D 另外等當日 5 分線） -->
                     <Skeleton
@@ -292,27 +320,11 @@
                     </div>
                   </div>
 
-                  <!-- 樣式同儀表板的時間範圍分頁，各區間漲跌放 tooltip -->
-                  <div class="range-tabs mt-4 justify-end" role="group" :aria-label="t('timeRange')">
-                    <button
-                      v-for="option in rangeOptionsWithGrowth"
-                      :key="option.value"
-                      type="button"
-                      class="range-tabs__btn"
-                      :class="{ 'is-active': currentRange === option.value }"
-                      :aria-pressed="currentRange === option.value"
-                      v-tooltip.top="{ value: option.growth === null ? '--' : `${formatSignedNumber(option.growth)}%`, showDelay: 300 }"
-                      @click="currentRange = option.value"
-                    >
-                      {{ option.label }}
-                    </button>
-                  </div>
-
-                  <dl class="mt-5 grid grid-cols-1 gap-x-8 text-xs sm:grid-cols-2">
+                  <dl class="mt-5 grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-2">
                     <div v-for="row in quoteStatsRows" :key="row.label" class="flex items-baseline justify-between gap-4 border-b border-surface py-2">
                       <dt class="whitespace-nowrap text-muted-color">{{ t(row.label) }}</dt>
                       <dd class="whitespace-nowrap font-medium text-right">
-                        <Skeleton v-if="quoteLoading" width="5rem" height="0.75rem" />
+                        <Skeleton v-if="quoteLoading" width="5rem" height="0.875rem" />
                         <template v-else>{{ row.value }}</template>
                       </dd>
                     </div>
@@ -578,7 +590,8 @@ const currentRange = ref('6mo')
 
 const MAX_COMPARE_SYMBOLS = 5
 const MAX_RECOMMENDATION_CARDS = 5
-const comparisonColorPalette = ['#60a5fa', '#f59e0b', '#22c55e', '#ef4444', '#a855f7', '#14b8a6']
+// 第一個是本檔（主題色，同儀表板走勢圖），其餘給對比標的；原本的琥珀色和主題黃太像，換成藍色
+const comparisonColorPalette = ['var(--p-primary-color)', '#60a5fa', '#22c55e', '#ef4444', '#a855f7', '#14b8a6']
 
 let mainRequestId = 0
 let intradayRequestId = 0
@@ -1311,9 +1324,10 @@ const areaSeries = computed(() => {
       color: primaryColor,
       fillColor: {
         linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
-        stops: [[0, 'rgba(96,165,250,0.28)'], [1, 'rgba(255,255,255,0)']],
+        // 同儀表板走勢圖：線下 18% 主色，往下淡到透明
+        stops: [[0, 'color-mix(in srgb, var(--p-primary-color) 18%, transparent)'], [1, 'color-mix(in srgb, var(--p-primary-color) 0%, transparent)']],
       },
-      lineWidth: 2,
+      lineWidth: 1.5,
     })
   }
 
@@ -1771,24 +1785,42 @@ watch(compareSymbols, () => {
 
 .compare-popover {
   width: min(22rem, calc(100vw - 2rem));
-  margin: -0.5rem;
 }
 
 .compare-popover-heading {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.6rem 0.75rem 0.25rem;
+  padding: 0.25rem 1.25rem 0.25rem;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--p-text-muted-color);
 }
 
-.compare-popover-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0.25rem 0.5rem 0;
-  border-top: 1px solid var(--p-content-border-color);
+/* 清單項目同 PortfolioPicker：圓角、左右留白、文字略暗；hover／鍵盤焦點淡灰底，已選取不加底色（靠左邊的勾勾） */
+/* 已選取（含已選取＋焦點）狀態 PrimeVue 用自己的元件變數上主色底與主色字，直接覆寫變數才蓋得掉 */
+.compare-listbox {
+  --p-listbox-option-selected-background: transparent;
+  --p-listbox-option-selected-color: color-mix(in srgb, var(--p-text-color) 82%, transparent);
+  --p-listbox-option-selected-focus-background: var(--p-content-hover-background);
+  --p-listbox-option-selected-focus-color: var(--p-text-color);
+}
+.compare-listbox :deep(.p-listbox-list) {
+  padding: 0 0.5rem 0.5rem;
+}
+.compare-listbox :deep(.p-listbox-option) {
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  color: color-mix(in srgb, var(--p-text-color) 82%, transparent);
+}
+.compare-listbox :deep(.p-listbox-option.p-listbox-option-selected) {
+  background: transparent;
+  color: color-mix(in srgb, var(--p-text-color) 82%, transparent);
+}
+.compare-listbox :deep(.p-listbox-option:not(.p-disabled):hover),
+.compare-listbox :deep(.p-listbox-option.p-focus) {
+  background: var(--p-content-hover-background);
+  color: var(--p-text-color);
 }
 
 .compare-chip-dot {
@@ -1805,6 +1837,11 @@ watch(compareSymbols, () => {
   align-items: center;
   gap: 0.25rem;
   margin-right: -0.75rem;
+}
+
+.chart-toolbar--left {
+  margin-right: 0;
+  margin-left: -0.75rem;
 }
 
 .wheel-hint {
