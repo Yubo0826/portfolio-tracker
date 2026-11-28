@@ -35,7 +35,6 @@
         @create-portfolio="dialogVisible = true"
         @open-transaction="openTransaction"
         @login="auth.login"
-        @open-preferences="preferencesVisible = true"
       />
 
       <div class="app-shell__scroll app-shell__content flex flex-1 flex-col overflow-y-auto">

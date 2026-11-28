@@ -99,7 +99,7 @@
             :model="menuItems"
             :popup="true"
             class="user-menu"
-            @show="userMenuVisible = true"
+            @show="onUserMenuShow"
             @hide="userMenuVisible = false"
           >
             <template #start>
@@ -180,6 +180,13 @@ const wrapperProps = computed(() => props.persistent
 
 const userMenu = ref()
 const userMenuVisible = ref(false)
+// 使用者選單打開就讓子選單（語言／幣別／外觀）跟著 hover 展開。
+// ponytail: TieredMenu 預設要先點一次子選單，內部 dirty 旗標變 true 後才會 hover 切換；這裡直接設定這個內部欄位（PrimeVue 4.3 驗證過）。
+// 若升級後 PrimeVue 改名或移除此欄位，hover 會退回成要先點一次，不會壞掉
+const onUserMenuShow = () => {
+  userMenuVisible.value = true
+  if (userMenu.value) userMenu.value.dirty = true
+}
 const sidebarSections = computed(() => buildSidebarSections(t))
 const { isCollapsed, toggleCollapsed } = useSidebarCollapse()
 // 使用者設定的收合狀態（只作用在桌面版固定側欄）

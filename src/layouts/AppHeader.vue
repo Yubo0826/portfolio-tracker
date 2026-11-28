@@ -101,20 +101,6 @@
           @click="$emit('login')"
         />
 
-        <!-- 手機頂欄放不下，改由側欄使用者選單的「偏好設定」開啟同一個視窗。
-             hidden 要放在外層：PrimeVue Button 自帶的 display 會蓋過 Tailwind 的 hidden -->
-        <span class="hidden sm:inline-flex">
-          <Button
-            icon="pi pi-cog"
-            text
-            rounded
-            severity="secondary"
-            :aria-label="t('preferences.title')"
-            v-tooltip.bottom="{ value: t('preferences.title'), showDelay: 500 }"
-            @click="$emit('open-preferences')"
-          />
-        </span>
-
         <!-- 桌面版使用者選單一律放右上角；窄屏（< lg）在 Drawer 底部 -->
         <button
           type="button"
@@ -135,7 +121,7 @@
           :model="menuItems"
           :popup="true"
           class="user-menu"
-          @show="userMenuVisible = true"
+          @show="onUserMenuShow"
           @hide="userMenuVisible = false"
         >
           <template #start>
@@ -170,7 +156,7 @@ const { t } = useI18n()
 const router = useRouter()
 const { isHeaderNav } = useNavLayout()
 
-defineEmits(['open-sidebar', 'open-search', 'create-portfolio', 'open-transaction', 'login', 'open-preferences'])
+defineEmits(['open-sidebar', 'open-search', 'create-portfolio', 'open-transaction', 'login'])
 
 
 const props = defineProps({
@@ -214,6 +200,13 @@ const props = defineProps({
 
 const userMenu = ref()
 const userMenuVisible = ref(false)
+// 使用者選單打開就讓子選單（語言／幣別／外觀）跟著 hover 展開。
+// ponytail: TieredMenu 預設要先點一次子選單，內部 dirty 旗標變 true 後才會 hover 切換；這裡直接設定這個內部欄位（PrimeVue 4.3 驗證過）。
+// 若升級後 PrimeVue 改名或移除此欄位，hover 會退回成要先點一次，不會壞掉
+const onUserMenuShow = () => {
+  userMenuVisible.value = true
+  if (userMenu.value) userMenu.value.dirty = true
+}
 
 const userInitial = computed(() => (props.userDisplayName || '?').charAt(0).toUpperCase())
 </script>
