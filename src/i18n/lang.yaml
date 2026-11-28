@@ -400,6 +400,15 @@ xirrHintAccount:
 applyNewPortfolioImmediately:
   en: Switch to this portfolio after creating
   zh: 建立後切換到此投資組合
+actualVsTarget:
+  en: Actual vs. target
+  zh: 實際 vs. 目標
+driftShort:
+  en: Drift
+  zh: 偏離
+actualTargetTooltip:
+  en: "Actual {actual}% · Target {target}%"
+  zh: "實際 {actual}% · 目標 {target}%"
 driftThreshold:
   en: Drift Threshold
   zh: 偏離閾值

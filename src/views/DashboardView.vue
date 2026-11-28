@@ -335,7 +335,31 @@
                   </span>
                 </div>
 
-                <DataTable :value="selectedAllocationBreakdown" dataKey="key" size="small" class="min-w-0 text-[0.8125rem]">
+                <!-- 目標配置分頁：每檔一列，長條＝實際比例、主色短線＝目標，右邊是偏離（百分點）；超過偏離閾值才上主色 -->
+                <div v-if="selectedPieType === 'target'" class="drift-list" role="table" :aria-label="$t('targetAllocation')">
+                  <div class="drift-list__head" role="row">
+                    <span role="columnheader">{{ $t('actualVsTarget') }}</span>
+                    <span role="columnheader">{{ $t('driftShort') }}</span>
+                  </div>
+                  <div
+                    v-for="row in driftRows"
+                    :key="row.symbol"
+                    class="drift-list__row"
+                    role="row"
+                    v-tooltip.top="{ value: $t('actualTargetTooltip', { actual: row.actual.toFixed(1), target: row.target.toFixed(1) }), showDelay: 300 }"
+                  >
+                    <RouterLink role="cell" :to="{ name: 'asset', params: { symbol: row.symbol } }" class="drift-list__sym whitespace-nowrap underline-offset-4 hover:underline hover:text-primary">{{ row.symbol }}</RouterLink>
+                    <span class="drift-list__track" aria-hidden="true">
+                      <span class="drift-list__fill" :style="{ width: `${row.actual / driftScale * 100}%` }"></span>
+                      <span class="drift-list__target" :style="{ left: `${row.target / driftScale * 100}%` }"></span>
+                    </span>
+                    <span role="cell" class="drift-list__drift" :class="{ 'is-over': Math.abs(row.drift) >= driftThreshold }">
+                      {{ row.drift > 0 ? '+' : '' }}{{ row.drift.toFixed(1) }}%
+                    </span>
+                  </div>
+                </div>
+
+                <DataTable v-else :value="selectedAllocationBreakdown" dataKey="key" size="small" class="min-w-0 text-[0.8125rem]">
                   <Column :header="$t('currentAsset')">
                     <template #body="{ data: item }">
                       <div class="flex min-w-0 items-center gap-2.5">
@@ -765,6 +789,23 @@ const targetAllocationBreakdown = computed(() => {
 })
 
 const hasTargetAllocation = computed(() => targetAllocationBreakdown.value.length > 0)
+
+// 目標配置分頁的偏離清單：算法同再平衡頁（實際比例 = 該檔市值 ÷ 目標配置內所有標的的市值合計）
+const driftRows = computed(() => {
+  const targets = (allocation.value || []).map(item => ({ symbol: item.symbol, target: getAllocationTargetValue(item) }))
+  const valueOf = symbol => holdingsStore.list.find(h => h.symbol === symbol)?.currentValue || 0
+  const total = targets.reduce((sum, item) => sum + valueOf(item.symbol), 0)
+  return targets
+    .map(item => {
+      const actual = total > 0 ? (valueOf(item.symbol) / total) * 100 : 0
+      return { ...item, actual, drift: actual - item.target }
+    })
+    .sort((a, b) => b.target - a.target)
+})
+// 長條刻度：最大比例再留一點空間，目標短線不會貼在最右邊
+const driftScale = computed(() => Math.max(...driftRows.value.flatMap(r => [r.actual, r.target]), 1) * 1.15)
+// 投資組合設定的偏離閾值（百分點，後端已換算成 %）；沒設時用 5
+const driftThreshold = computed(() => Number(portfolioStore.currentPortfolio?.drift_threshold) || 5)
 // 切到沒設目標配置的投資組合時退回資產分頁
 watch(hasTargetAllocation, has => { if (!has) selectedPieType.value = 'actual' })
 
@@ -1353,6 +1394,59 @@ watch([displayCurrency, selectedSymbols], () => {
   width: 1px;
   height: calc(100% - 0.5rem);
   background: color-mix(in srgb, var(--p-content-border-color) 76%, transparent);
+}
+
+/* 整個清單共用一組欄：代號欄依最長代號自動撐開（不截斷），各列用 subgrid 對齊同一組欄寬 */
+.drift-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 1rem;
+  row-gap: 0.875rem;
+  padding-top: 0.25rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.drift-list__head {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+}
+.drift-list__row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.drift-list__track {
+  position: relative;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-text-color) 8%, transparent);
+}
+.drift-list__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--p-text-color) 35%, transparent);
+}
+.drift-list__target {
+  position: absolute;
+  top: -0.3rem;
+  width: 2px;
+  height: 0.975rem;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--p-primary-color);
+}
+.drift-list__drift {
+  text-align: right;
+  color: var(--p-text-muted-color);
+}
+.drift-list__drift.is-over {
+  color: var(--p-primary-color);
+  font-weight: 500;
 }
 
 .dashboard-table-panel :deep(.p-datatable-header-cell) {
