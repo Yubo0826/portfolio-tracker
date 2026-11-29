@@ -398,7 +398,7 @@
       <template #content>
         <h2 class="mb-4 text-lg font-normal">{{ $t('holdings') }}</h2>
 
-        <DataTable :value="holdings" sortField="currentValue" :sortOrder="-1" dataKey="id" tableStyle="min-width: 50rem" rowHover>
+        <DataTable :value="holdingsStore.list" sortField="currentValue" :sortOrder="-1" dataKey="id" tableStyle="min-width: 50rem" rowHover>
           <Column field="name" :header="$t('currentAsset')">
             <template #body="{ data }">
               <RouterLink :to="{ name: 'asset', params: { symbol: data.symbol } }"
@@ -552,6 +552,7 @@ const toggleSymbol = symbol => {
 }
 const isFiltered = computed(() => selectedSymbols.value.length > 0)
 const pickSelected = list => (isFiltered.value ? list.filter(x => selectedSymbols.value.includes(x.symbol)) : list)
+// 上方持股篩選標籤只影響總價值、走勢圖與右側損益卡片；資產配置與持股表格一律看全部持股（holdingsStore.list）
 const holdings = computed(() => pickSelected(holdingsStore.list))
 const trades = computed(() => pickSelected(transactionsStore.list))
 const shownDividends = computed(() => pickSelected(dividends.value))
@@ -649,7 +650,7 @@ function formatPreciseAllocationPercentage(value) {
 }
 
 function getHoldingWeightPercentage(holding) {
-  const portfolioTotal = Number(totalValue.value)
+  const portfolioTotal = Number(portfolioValue.value)
   const holdingValue = Number(holding?.currentValue)
 
   if (!Number.isFinite(portfolioTotal) || portfolioTotal <= 0 || !Number.isFinite(holdingValue)) {
@@ -754,9 +755,9 @@ async function loadData() {
  *  Computed (derived data)
  * =======================*/
 const actualAllocationBreakdown = computed(() => {
-  const total = totalValue.value || 0
+  const total = portfolioValue.value || 0
 
-  return buildAllocationBreakdown(holdings.value, holding => {
+  return buildAllocationBreakdown(holdingsStore.list, holding => {
     const amount = Number(holding.currentValue)
     const percentage = total > 0 ? (amount / total) * 100 : 0
     const profit = amount - Number(holding.totalCost)
@@ -817,7 +818,7 @@ const selectedAllocationBreakdown = computed(() => {
 
 const allocationItemCount = computed(() => {
   return selectedPieType.value === 'actual'
-    ? holdings.value.length
+    ? holdingsStore.list.length
     : (allocation.value || []).length
 })
 
