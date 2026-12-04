@@ -1,5 +1,5 @@
 <template>
-  <Toast position="bottom-center" group="standard" success-icon="pi pi-check-circle" info-icon="pi pi-info-circle" warn-icon="pi pi-exclamation-circle" error-icon="pi pi-times-circle" />
+  <Toast position="bottom-left" group="standard" success-icon="pi pi-check-circle" info-icon="pi pi-info-circle" warn-icon="pi pi-exclamation-circle" error-icon="pi pi-times-circle" />
   <!-- ponytail: PrimeVue 浮層 z-index 會往上疊（選單 1001 → Dialog 2102），固定值給到 9999 壓過；若真疊超過再改用 ZIndex.set -->
   <div v-if="globalLoadingVisible" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40">
     <ProgressSpinner />
@@ -35,7 +35,6 @@
         @create-portfolio="dialogVisible = true"
         @open-transaction="openTransaction"
         @login="auth.login"
-        @open-preferences="preferencesVisible = true"
       />
 
       <div class="app-shell__scroll app-shell__content flex flex-1 flex-col overflow-y-auto">
@@ -390,7 +389,8 @@ const menuItems = computed(() => {
     list.push({ separator: true })
     list.push({ label: t('logout'), icon: 'pi pi-sign-out', command: async () => {
       await auth.logout()
-      if (route.meta.requiresAuth) router.replace({ name: 'home' })
+      // 登出一律回 landing：停在原頁會直接換成展示帳號的資料，容易誤以為自己的資料被改了
+      router.replace({ name: 'home' })
     } })
   } else {
     list.push({ separator: true })

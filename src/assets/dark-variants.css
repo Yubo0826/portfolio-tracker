@@ -87,6 +87,10 @@
 
   --p-content-background: #161b22;
   --p-content-border-color: #30363d;
+  /* 這組的 surface-800 與卡片同色（#161b22），選單項目 hover（navigation.item.focus 預設 = surface-800）
+     會跟選單底色一樣、看不出來，所以 hover 色另外拉亮一階（GitHub Dark 的 hover 色） */
+  --p-content-hover-background: #21262d;
+  --p-navigation-item-focus-background: #21262d;
   --p-content-color: #e6edf3;
   --p-content-focus-color: #f0f6fc;
 }

@@ -1,4 +1,4 @@
 {
-  "prompt": "Origin: screenshot of the StockBar app route /rebalancing (dark theme, zh locale, demo-user account seeded locally from the 'Template' portfolio), content column only (sidebar and top bar cropped out), captured 2026-11-24 with headless Chrome via CDP at 1440x900 @2x, WebP q85. Not generated.",
-  "createdAt": "2026-11-24T07:26:37.200Z"
+  "prompt": "Origin: screenshot of the StockBar app route /rebalancing (dark theme, zh locale, demo-user account seeded locally: portfolio 長期配置, quarterly buys of VT/QQQ/BND/SCHD/0050.TW 2024-01 to 2026-10 at historical closes), content column only (sidebar and top bar cropped out), captured 2026-11-28 with headless Chrome via CDP at 1440 wide @2x, sidebar collapsed, WebP q85. Not generated.",
+  "createdAt": "2026-11-28T13:08:36.000Z"
 }

@@ -26,7 +26,6 @@
           type="button"
           data-option
           class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] font-normal text-[color-mix(in_srgb,var(--p-text-color)_82%,transparent)] cursor-pointer outline-none hover:bg-emphasis hover:text-color focus-visible:bg-emphasis"
-          :class="{ 'bg-emphasis': p.id === currentId }"
           :aria-current="p.id === currentId || undefined"
           @click="select(p)"
         >

@@ -400,6 +400,15 @@ xirrHintAccount:
 applyNewPortfolioImmediately:
   en: Switch to this portfolio after creating
   zh: 建立後切換到此投資組合
+actualVsTarget:
+  en: Actual vs. target
+  zh: 實際 vs. 目標
+driftShort:
+  en: Drift
+  zh: 偏離
+actualTargetTooltip:
+  en: "Actual {actual}% · Target {target}%"
+  zh: "實際 {actual}% · 目標 {target}%"
 driftThreshold:
   en: Drift Threshold
   zh: 偏離閾值
@@ -1490,15 +1499,21 @@ landing:
   login:
     en: Log in
     zh: 登入
+  toLight:
+    en: Switch to light mode
+    zh: 切換為淺色模式
+  toDark:
+    en: Switch to dark mode
+    zh: 切換為深色模式
   heroLine1:
-    en: Every account, every currency
-    zh: 每個帳戶、每種幣別
+    en: Know where your portfolio stands,
+    zh: 掌握投資組合
   heroLine2:
-    en: in one portfolio
-    zh: 合併成一個投資組合
+    en: and how to adjust it
+    zh: 一眼看清，方便追蹤
   heroSubtitle:
-    en: Taiwan and US stocks across brokers, in one view, with the trades that bring you back to your target allocation.
-    zh: 台股、美股、不同券商的持股集中在一處，並依目標配置算出下一步該買賣什麼。
+    en: Total value, allocation, and drift the moment you open it. When it's time to rebalance, see exactly what to buy and sell.
+    zh: 總價值、配置比例、偏離多少，打開就知道；需要調整時，直接算出該買賣什麼。
   signIn:
     en: Sign in with Google
     zh: 使用 Google 登入
@@ -1583,6 +1598,86 @@ landing:
         p3:
           en: Value over time and returns by year.
           zh: 以走勢圖與年度報酬呈現。
+    # 浮動卡片的數字取自 public/landing 對應截圖（本機展示帳號，2026-11-28 截），換截圖要一起改
+    floats:
+      overview:
+        a:
+          label:
+            en: "Annualized return (IRR)"
+            zh: "年化報酬（IRR）"
+          value:
+            en: "19.14%"
+            zh: "19.14%"
+        b:
+          label:
+            en: "Unrealized P/L"
+            zh: "未實現損益"
+          value:
+            en: "+28,454.92 USD"
+            zh: "+28,454.92 USD"
+          sub:
+            en: "+27.48%"
+            zh: "+27.48%"
+      rebalance:
+        a:
+          label:
+            en: "Largest drift"
+            zh: "最大偏離"
+          value:
+            en: "QQQ +4.66 pts"
+            zh: "QQQ +4.66 個百分點"
+          sub:
+            en: "Emailed when it passes your threshold"
+            zh: "超過門檻時寄 Email 通知"
+        b:
+          label:
+            en: "Suggested trade"
+            zh: "建議交易"
+          value:
+            en: "Sell 9 QQQ"
+            zh: "賣出 QQQ 9 股"
+          sub:
+            en: "Buy 82 BND"
+            zh: "買進 BND 82 股"
+      dividends:
+        a:
+          label:
+            en: "Dividends, Sep 2026"
+            zh: "2026 年 9 月股息"
+          value:
+            en: "257.13 USD"
+            zh: "257.13 USD"
+        b:
+          label:
+            en: "New payout"
+            zh: "新配息入帳"
+          value:
+            en: "BND +50.63 USD"
+            zh: "BND +50.63 USD"
+          sub:
+            en: "2026-11-02"
+            zh: "2026-11-02"
+      backtest:
+        a:
+          label:
+            en: "Annualized return"
+            zh: "年化報酬率"
+          value:
+            en: "13.33%"
+            zh: "13.33%"
+          sub:
+            en: "Cumulative +86.60%"
+            zh: "累積報酬 +86.60%"
+        b:
+          label:
+            en: "Max drawdown"
+            zh: "最大回撤"
+          value:
+            en: "25.97%"
+            zh: "25.97%"
+          sub:
+            en: "Sharpe ratio 0.96"
+            zh: "Sharpe Ratio 0.96"
   features:
     title1:
       en: "And the rest "

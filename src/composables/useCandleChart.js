@@ -69,7 +69,8 @@ export const vwapFrom = (candles, fromTs = -Infinity) => {
   return out
 }
 
-const BUY_COLOR = '#2563eb'
+// 買點與平均成本線用中性灰（藍色和主題黃不搭）；#71717a 在白底與深色底上都看得清楚，白色「B」字壓在上面也讀得到
+const BUY_COLOR = '#71717a'
 const SELL_COLOR = '#ea580c'
 
 /**

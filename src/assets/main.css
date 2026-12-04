@@ -346,6 +346,14 @@ tr:hover .row-actions > *,
 
 /* Toast：參考 snackbar，中性面板＋依狀態上色的圓形圖示，一行訊息為主，有詳情才顯示淡色第二行；
    選擇器多一層 .p-toast 才蓋得過 Aura 各狀態的底色、框色與文字色 */
+/* Toast 放左下角：桌面側欄版面時對齊主內容區左下（緊貼側欄右側），側欄收合／展開跟著移動；
+   上方導覽版面與手機沒有固定側欄，維持 PrimeVue 預設的畫面左下 20px */
+@media (min-width: 1024px) {
+  html:not([data-nav-layout='header']) .p-toast.p-toast-bottom-left {
+    left: calc(var(--sidebar-width, 272px) + 8px) !important;
+    transition: left 0.18s ease;
+  }
+}
 .p-toast .p-toast-message {
   border: 1px solid var(--p-content-border-color);
   border-radius: 0.625rem;
