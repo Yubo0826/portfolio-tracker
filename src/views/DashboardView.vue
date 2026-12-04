@@ -398,15 +398,15 @@
       <template #content>
         <h2 class="mb-4 text-lg font-normal">{{ $t('holdings') }}</h2>
 
-        <DataTable :value="holdingsStore.list" sortField="currentValue" :sortOrder="-1" dataKey="id" tableStyle="min-width: 50rem" rowHover>
-          <Column field="name" :header="$t('currentAsset')">
+        <DataTable :value="holdingsStore.list" sortField="currentValue" :sortOrder="-1" dataKey="id" tableStyle="min-width: 50rem" rowHover scrollable>
+          <!-- 代號欄固定在左側，橫向捲動時仍看得到是哪一檔；欄寬跟內容走，全名過長截斷 -->
+          <Column field="name" :header="$t('currentAsset')" frozen>
             <template #body="{ data }">
               <RouterLink :to="{ name: 'asset', params: { symbol: data.symbol } }"
-                  class="group flex items-center cursor-pointer p-2 rounded-md truncate"
-                  :style="{ width: '300px', minWidth: '250px' }">
-                <div class="truncate">
+                  class="group flex items-center cursor-pointer p-2 rounded-md max-w-[300px]">
+                <div class="min-w-0">
                   <div class="truncate font-medium underline-offset-4 group-hover:underline group-hover:text-primary">{{ data.symbol }}</div>
-                  <div class="text-xs text-[var(--p-card-subtitle-color)] mt-1">{{ data.name }}</div>
+                  <div class="dashboard-holding-name truncate text-xs text-[var(--p-card-subtitle-color)] mt-1">{{ data.name }}</div>
                 </div>
               </RouterLink>
             </template>
@@ -1469,6 +1469,26 @@ watch([displayCurrency, selectedSymbols], () => {
 
 .dashboard-table-panel :deep(.p-datatable-tbody > tr > td) {
   font-size: 0.8125rem;
+}
+
+/* 卡片窄時只留代號：全名藏起來，固定欄才不會佔掉大半個可視寬度 */
+.dashboard-table-panel {
+  container-type: inline-size;
+}
+
+/* 固定欄要不透明底色，捲過去的數字才不會透出來；hover 列跟著變色 */
+.dashboard-table-panel :deep(.p-datatable-tbody > tr > td.p-datatable-frozen-column) {
+  background: var(--p-datatable-row-background);
+}
+
+.dashboard-table-panel :deep(.p-datatable-tbody > tr:hover > td.p-datatable-frozen-column) {
+  background: var(--p-datatable-row-hover-background);
+}
+
+@container (max-width: 640px) {
+  .dashboard-holding-name {
+    display: none;
+  }
 }
 
 @media (max-width: 639px) {
