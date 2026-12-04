@@ -1275,6 +1275,18 @@ watch([displayCurrency, selectedSymbols], () => {
   flex: 1;
 }
 
+/* 依卡片本身寬度（不是視窗寬度）決定：放不下圓餅＋四欄表格時，表格換到圓餅下方 */
+.dashboard-allocation-content {
+  container-type: inline-size;
+}
+
+@container (max-width: 760px) {
+  .dashboard-allocation-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
 .dashboard-chart-empty {
   height: 320px;
   display: grid;
@@ -1365,11 +1377,6 @@ watch([displayCurrency, selectedSymbols], () => {
 }
 
 @media (max-width: 639px) {
-  .dashboard-allocation-layout {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
   .dashboard-summary-item {
     padding-right: 0;
     padding-bottom: 1rem;
