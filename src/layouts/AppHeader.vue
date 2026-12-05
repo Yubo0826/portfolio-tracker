@@ -78,12 +78,11 @@
             class="hidden sm:inline-flex whitespace-nowrap shrink-0"
             @click="$emit('create-portfolio')"
           />
-          <!-- icon="pi pi-plus" -->
-          <!-- severity="contrast" -->
           <SplitButton
             v-else
             class="trade-actions-split hidden sm:inline-flex whitespace-nowrap shrink-0"
             size="small"
+            icon="pi pi-plus"
             :label="t('addInvestment')"
             severity="contrast"
             :model="tradeActionItems"
