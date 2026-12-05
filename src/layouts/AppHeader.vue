@@ -103,7 +103,7 @@
         <!-- 桌面版使用者選單一律放右上角；窄屏（< lg）在 Drawer 底部 -->
         <button
           type="button"
-          class="topbar-avatar hidden lg:inline-flex"
+          class="topbar-avatar hidden lg:inline-flex ml-4"
           :class="{ 'is-open': userMenuVisible }"
           :aria-label="t('openUserMenu')"
           v-tooltip.bottom="{ value: userDisplayName || t('openUserMenu'), showDelay: 500 }"
