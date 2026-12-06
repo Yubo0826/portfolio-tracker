@@ -17,31 +17,19 @@
                 <span class="sidebar-brand__stock">Stock</span><span class="sidebar-brand__bar">Bar</span>
               </span>
             </button>
-
-            <button
-              v-if="persistent"
-              type="button"
-              class="sidebar-collapse-btn"
-              :aria-label="pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar')"
-              v-tooltip.right="{ value: pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar'), showDelay: 500 }"
-              @click="onToggle"
-            >
-              <!-- ponytail: 側欄面板圖示內嵌 SVG（lucide panel-left-open / panel-left-close），線寬與 lucide-icons.css 一致；
-                   箭頭指向按下去會發生的事：收合中 → 向右（展開），展開中 → 向左（收合） -->
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="4" />
-                <path d="M9 3v18" />
-                <path v-if="pinnedCollapsed" d="m14 9 3 3-3 3" />
-                <path v-else d="m16 15-3-3 3-3" />
-              </svg>
-            </button>
           </div>
 
           <!-- 投資組合切換已移到 AppHeader（由 App.vue teleport 進去） -->
           <Transition name="sidebar-fade">
-            <div v-if="isDemoUser && !collapsed" class="sidebar-demo-notice">
-              <i class="pi pi-info-circle"></i>
-              <span>{{ $t('demoUserMessage') }}</span>
+            <div v-if="isDemoUser && !collapsed && !demoNoticeDismissed" class="sidebar-demo-notice" role="status">
+              <i class="pi pi-info-circle sidebar-demo-notice__icon" aria-hidden="true"></i>
+              <div class="sidebar-demo-notice__body">
+                <strong>{{ $t('demoUserTitle') }}</strong>
+                <span>{{ $t('demoUserMessage') }}</span>
+              </div>
+              <button type="button" class="sidebar-demo-notice__close" :aria-label="$t('close')" @click="demoNoticeDismissed = true">
+                <i class="pi pi-times" aria-hidden="true"></i>
+              </button>
             </div>
           </Transition>
 
@@ -67,6 +55,29 @@
               </template>
             </div>
           </template>
+        </div>
+
+        <!-- 收合鈕放最下面（參考 GitHub）：沿用選單項目樣式，icon 跟上面的選單對齊，收合時文字一樣淡出 -->
+        <div v-if="persistent" class="sidebar-footer">
+          <button
+            type="button"
+            class="menu-item sidebar-collapse-btn"
+            :aria-label="pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar')"
+            v-tooltip.right="{ value: t('expandSidebar'), showDelay: 500, disabled: !collapsed }"
+            @click="onToggle"
+          >
+            <span class="menu-item-left">
+              <!-- ponytail: 側欄面板圖示內嵌 SVG（lucide panel-left-open / panel-left-close），線寬與 lucide-icons.css 一致；
+                   箭頭指向按下去會發生的事：收合中 → 向右（展開），展開中 → 向左（收合） -->
+              <svg class="menu-item-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <path d="M9 3v18" />
+                <path v-if="pinnedCollapsed" d="m14 9 3 3-3 3" />
+                <path v-else d="m16 15-3-3 3-3" />
+              </svg>
+              <span class="menu-item-label">{{ pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar') }}</span>
+            </span>
+          </button>
         </div>
 
         <!-- 桌面固定側欄的使用者選單移到 AppHeader 右上角，這裡只給手機 Drawer 用 -->
@@ -178,6 +189,8 @@ const wrapperProps = computed(() => props.persistent
       class: 'sidebar-drawer w-[19rem] max-w-[88vw]',
     })
 
+// ponytail: 關掉只在這次瀏覽有效，重新整理會再出現；要記住就改存 localStorage
+const demoNoticeDismissed = ref(false)
 const userMenu = ref()
 const userMenuVisible = ref(false)
 // 使用者選單打開就讓子選單（語言／幣別／外觀）跟著 hover 展開。
@@ -325,19 +338,6 @@ const goDashboard = () => {
   overflow-y: auto;
 }
 
-/* 頂列版面在收合／展開時不變：logo 只淡出，收合鈕固定在右側 3px（收合後 38px 寬的列裡剛好置中） */
-.sidebar--persistent .sidebar-top-row {
-  position: relative;
-  padding-right: 36px;
-}
-
-.sidebar--persistent .sidebar-collapse-btn {
-  position: absolute;
-  top: 50%;
-  right: 3px;
-  transform: translateY(-50%);
-}
-
 .sidebar-top-row {
   display: flex;
   align-items: center;
@@ -359,27 +359,28 @@ const goDashboard = () => {
   box-shadow: 0 12px 40px -8px rgba(15, 23, 42, 0.35);
 }
 
-.sidebar-collapse-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* 底部收合鈕：上方一條分隔線；文字用次要色，跟導覽項目區分 */
+.sidebar-footer {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.sidebar-collapse-btn {
+  width: 100%;
   border: none;
-  border-radius: 8px;
   background: none;
+  font-family: inherit;
   color: var(--sidebar-text-muted);
-  font-size: 13px;
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .sidebar-collapse-btn:hover {
-  background-color: var(--sidebar-hover-bg);
   color: var(--sidebar-text);
 }
 
+/* 收合時 logo 淡出（收合鈕已移到底部，頂列只剩 logo） */
 .back-btn {
   transition: opacity 0.16s ease 0.1s, visibility 0s;
 }
@@ -425,16 +426,57 @@ const goDashboard = () => {
   color: #ffb800; /* 與 logo 同色 */
 }
 
+/* 參考 NotebookLM 的提示卡：無邊框、淡色底、大圓角、粗體標題＋說明＋關閉鈕 */
 .sidebar-demo-notice {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--sidebar-border);
-  border-radius: 6px;
-  background-color: var(--sidebar-input-bg);
+  gap: 10px;
+  padding: 12px 8px 12px 14px;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--p-text-color) 8%, transparent);
   font-size: 12px;
+  line-height: 1.5;
   color: var(--sidebar-text-muted);
+}
+
+.sidebar-demo-notice__icon {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--p-primary-color);
+}
+
+.sidebar-demo-notice__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sidebar-demo-notice__body strong {
+  font-weight: 600;
+  color: var(--sidebar-text);
+}
+
+.sidebar-demo-notice__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--sidebar-text-muted);
+  cursor: pointer;
+}
+
+.sidebar-demo-notice__close:hover {
+  background-color: var(--sidebar-hover-bg);
+  color: var(--sidebar-text);
+}
+
+.sidebar-demo-notice__close i {
+  font-size: 11px;
 }
 
 .menu-group {
@@ -483,7 +525,7 @@ const goDashboard = () => {
 }
 
 .menu-item.active i {
-  color: var(--p-primary-color);
+  color: var(--sidebar-active-text);
 }
 
 .menu-item-icon {
@@ -492,15 +534,15 @@ const goDashboard = () => {
   flex-shrink: 0;
 }
 
-/* 圓角矩形導覽：hover 疊 8% 前景色；目前所在頁用主題色（淡主色底＋主色文字與 icon，
-   淺色主色 #a37600、深色 #ffb800）並略加粗 */
+/* 圓角矩形導覽（參照 Reddit）：不用主題色，全用中性灰；hover 疊 8% 前景色，
+   目前所在頁疊 12%（比 hover 亮一階），文字與 icon 維持主文字色並略加粗 */
 .menu-item:hover {
   background-color: var(--sidebar-hover-bg);
 }
 
 .menu-item.active {
-  background-color: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
-  color: var(--p-primary-color);
+  background-color: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
   font-weight: 500;
 }
 
