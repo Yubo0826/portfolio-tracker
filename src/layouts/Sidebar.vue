@@ -4,9 +4,7 @@
     <template #[wrapperSlot]>
       <aside
         class="sidebar"
-        :class="persistent ? ['sidebar--persistent', { 'sidebar--collapsed': collapsed, 'sidebar--peek': peeking }] : 'sidebar--drawer'"
-        @mouseover="onPeekOver"
-        @mouseleave="endPeek"
+        :class="persistent ? ['sidebar--persistent', { 'sidebar--collapsed': collapsed }] : 'sidebar--drawer'"
       >
         <div class="sidebar-top">
           <div class="sidebar-top-row">
@@ -62,9 +60,9 @@
           <button
             type="button"
             class="menu-item sidebar-collapse-btn"
-            :aria-label="pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar')"
+            :aria-label="collapsed ? t('expandSidebar') : t('collapseSidebar')"
             v-tooltip.right="{ value: t('expandSidebar'), showDelay: 500, disabled: !collapsed }"
-            @click="onToggle"
+            @click="toggleCollapsed"
           >
             <span class="menu-item-left">
               <!-- ponytail: 側欄面板圖示內嵌 SVG（lucide panel-left-open / panel-left-close），線寬與 lucide-icons.css 一致；
@@ -72,10 +70,10 @@
               <svg class="menu-item-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="4" />
                 <path d="M9 3v18" />
-                <path v-if="pinnedCollapsed" d="m14 9 3 3-3 3" />
+                <path v-if="collapsed" d="m14 9 3 3-3 3" />
                 <path v-else d="m16 15-3-3 3-3" />
               </svg>
-              <span class="menu-item-label">{{ pinnedCollapsed ? t('expandSidebar') : t('collapseSidebar') }}</span>
+              <span class="menu-item-label">{{ collapsed ? t('expandSidebar') : t('collapseSidebar') }}</span>
             </span>
           </button>
         </div>
@@ -202,31 +200,8 @@ const onUserMenuShow = () => {
 }
 const sidebarSections = computed(() => buildSidebarSections(t))
 const { isCollapsed, toggleCollapsed } = useSidebarCollapse()
-// 使用者設定的收合狀態（只作用在桌面版固定側欄）
-const pinnedCollapsed = computed(() => props.persistent && isCollapsed.value)
-
-// 收合時滑鼠移上去暫時展開（疊在內容上，不推擠主內容）；移開就收回。
-// 延遲 150ms 才展開，避免滑鼠只是路過左邊緣就彈出來
-const peeking = ref(false)
-let peekTimer
-// 用 mouseover 才知道滑鼠目前在哪個子元素：停在收合按鈕上不觸發（那顆是「固定展開」，不該先被 hover 展開）
-const onPeekOver = (e) => {
-  if (!pinnedCollapsed.value || peeking.value) return
-  clearTimeout(peekTimer)
-  peekTimer = null
-  if (e.target.closest('.sidebar-collapse-btn')) return
-  peekTimer = setTimeout(() => { peeking.value = true }, 150)
-}
-const endPeek = () => {
-  clearTimeout(peekTimer)
-  peeking.value = false
-}
-const onToggle = () => {
-  endPeek()
-  toggleCollapsed()
-}
-// 畫面上是否呈現收合（暫時展開時視同展開：顯示文字、關閉 tooltip）
-const collapsed = computed(() => pinnedCollapsed.value && !peeking.value)
+// 收合只作用在桌面版固定側欄；收合時不 hover 自動展開，靠圖示 tooltip 辨認、按底部按鈕展開
+const collapsed = computed(() => props.persistent && isCollapsed.value)
 
 const userInitial = computed(() => (props.userDisplayName || '?').charAt(0).toUpperCase())
 
@@ -350,13 +325,6 @@ const goDashboard = () => {
    左右內距不變，icon 才會固定在同一個位置 */
 .sidebar--collapsed {
   transition-delay: 0.1s;
-}
-
-/* 收合時 hover 暫時展開：只改側欄自己的寬度（主內容的 --sidebar-width 不變），疊在內容上方並加陰影 */
-.sidebar--persistent.sidebar--peek {
-  width: calc(var(--sidebar-expanded-width, 272px) - 24px);
-  z-index: 50;
-  box-shadow: 0 12px 40px -8px rgba(15, 23, 42, 0.35);
 }
 
 /* 底部收合鈕：上方一條分隔線；文字用次要色，跟導覽項目區分 */

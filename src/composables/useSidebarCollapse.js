@@ -17,8 +17,6 @@ const applyWidthVar = () => {
 }
 
 applyWidthVar()
-// 收合時 hover 暫時展開用的寬度（Sidebar.vue 的 .sidebar--peek）
-document.documentElement.style.setProperty('--sidebar-expanded-width', EXPANDED_WIDTH)
 
 export function useSidebarCollapse() {
   const toggleCollapsed = () => {
