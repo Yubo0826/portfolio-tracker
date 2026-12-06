@@ -1502,12 +1502,6 @@ landing:
   login:
     en: Log in
     zh: 登入
-  toLight:
-    en: Switch to light mode
-    zh: 切換為淺色模式
-  toDark:
-    en: Switch to dark mode
-    zh: 切換為深色模式
   heroLine1:
     en: A portfolio tracker
     zh: 投資組合追蹤器

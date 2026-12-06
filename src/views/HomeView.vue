@@ -3,13 +3,11 @@ import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
-import { useTheme } from '@/composables/useTheme'
 
 // 本頁不用 PrimeVue 元件與 --p-* 色票，全部走本頁自己的 --lp-* 變數（深淺色各一組，見 style）
 
 const auth = useAuthStore()
 // 跟 App 共用主題設定（預設跟隨系統）；landing 頂欄的日／月按鈕切換
-const { isDark, setTheme } = useTheme()
 const router = useRouter()
 const { locale, t } = useI18n()
 const year = new Date().getFullYear()
@@ -135,15 +133,6 @@ const features = [
       </nav>
       <div class="lp-header__end">
         <RouterLink to="/user-guide" class="lp-link lp-guide-mobile">{{ t('landing.nav.guide') }}</RouterLink>
-        <button
-          type="button"
-          class="lp-link"
-          :aria-label="t(isDark ? 'landing.toLight' : 'landing.toDark')"
-          :title="t(isDark ? 'landing.toLight' : 'landing.toDark')"
-          @click="setTheme(isDark ? 'light' : 'dark')"
-        >
-          <i class="pi" :class="isDark ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
-        </button>
         <button type="button" class="lp-link" @click="toggleLanguage">
           <i class="pi pi-globe" aria-hidden="true"></i>{{ locale === 'en' ? '中文' : 'EN' }}
         </button>
@@ -516,45 +505,10 @@ const features = [
   font-size: 0.875rem;
 }
 
-/* ── 淺色模式：跟 App 的主題設定（html 上沒有 .dark） ──
-   截圖外框與示意畫面維持深色（像一台裝置），其餘換成淺色 token */
-:global(html:not(.dark) .lp) {
-  --lp-bg: #f7f6f2;
-  --lp-raised: #ffffff;
-  --lp-raised-2: #fbfaf7;
-  --lp-ink: 0 0 0;
-  --lp-text: #17171b;
-  --lp-muted: #5c5c66;
-  --lp-accent-text: #a37600;
-  --lp-up: #15803d;
-  --lp-down: #dc2626;
-  --lp-warn: #c2410c;
-  --lp-float-bg: rgb(255 255 255 / 0.92);
-  --lp-btn-light-hover: #2c2c33;
-  --lp-glass: rgb(255 255 255 / 0.65);
-  /* 淺色底：漸層整體加深，維持可讀對比 */
-  --lp-hero-grad: linear-gradient(100deg, #c48a00 0%, #a37600 45%, #b4530a 100%);
-  background:
-    radial-gradient(900px 640px at 100% 0%, rgb(255 184 0 / 0.14), rgb(255 200 90 / 0.05) 40%, transparent 70%) no-repeat,
-    var(--lp-bg);
-  color-scheme: light;
-}
-/* 弧線的亮白邊在白底看不見，改金黃 */
-:global(html:not(.dark) .lp-horizon) {
-  border-top-color: #ffb800;
-}
-:global(html:not(.dark) .lp-cta::before) {
-  border-bottom-color: #ffb800;
-}
-/* 陰影減輕，白底上不要一大片黑 */
-:global(html:not(.dark) .lp-frame__screen) {
-  border-color: rgb(0 0 0 / 0.12);
-  box-shadow:
-    0 30px 60px -30px rgb(0 0 0 / 0.35),
-    0 30px 90px -50px rgb(255 184 0 / 0.35);
-}
-:global(html:not(.dark) .lp-float) {
-  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.25);
+/* ponytail: 首頁固定深色，不跟 App 的明暗設定；要恢復淺色版去 git 歷史找 html:not(.dark) .lp 那段 token */
+/* 捲軸屬於 html，不吃 .lp 的 color-scheme；首頁期間整頁也宣告深色，淺色主題下捲軸才不會是白的 */
+:global(html:has(.lp)) {
+  color-scheme: dark;
 }
 
 /* 標題共用：Inter 的 cv01（直腳 1）、ss03（圓角標點），同 Linear */
