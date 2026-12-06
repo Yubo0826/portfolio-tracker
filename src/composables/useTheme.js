@@ -9,7 +9,7 @@ import { ref, computed, watchEffect } from 'vue'
 const THEME_KEY = 'theme'
 const DARK_VARIANT_KEY = 'darkVariant'
 
-// 舊的 'default'（近黑）已移除；localStorage 存著它的使用者會由 readStored 退回預設 'night'
+// 舊的 'default'（近黑）已移除；localStorage 存著它的使用者會由 readStored 退回預設 'standard'
 export const DARK_VARIANTS = ['night', 'standard', 'dim']
 
 const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -22,7 +22,7 @@ const readStored = (key, allowed, fallback) => {
 }
 
 const theme = ref(readStored(THEME_KEY, ['light', 'dark', 'system'], 'system'))
-const darkVariant = ref(readStored(DARK_VARIANT_KEY, DARK_VARIANTS, 'night'))
+const darkVariant = ref(readStored(DARK_VARIANT_KEY, DARK_VARIANTS, 'standard'))
 localStorage.removeItem('accentColor') // 主題色設定已移除，清掉舊值
 
 const isDark = computed(() => theme.value === 'dark' || (theme.value === 'system' && systemDark.value))

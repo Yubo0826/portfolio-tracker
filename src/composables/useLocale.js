@@ -7,7 +7,9 @@ import { useI18n } from 'vue-i18n'
   - main.js 開機時會用同一個 STORAGE_KEY 還原語言。
 */
 export const LOCALE_STORAGE_KEY = 'locale'
-export const DEFAULT_LOCALE = 'zh'
+// 沒存過語言時依瀏覽器判斷：任何中文（zh-TW / zh-CN / zh-HK…）用繁中，其餘一律英文
+// ponytail: 只看 navigator.language 第一偏好，不掃 navigator.languages；要更細再改
+export const DEFAULT_LOCALE = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 
 export const LOCALE_OPTIONS = [
   { value: 'zh', label: '繁體中文', badge: '繁' },
