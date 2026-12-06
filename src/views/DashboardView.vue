@@ -1479,6 +1479,8 @@ watch([displayCurrency, selectedSymbols], () => {
 /* 固定欄要不透明底色，捲過去的數字才不會透出來；hover 列跟著變色 */
 .dashboard-table-panel :deep(.p-datatable-tbody > tr > td.p-datatable-frozen-column) {
   background: var(--p-datatable-row-background);
+  /* PrimeVue 只在 tr 上設背景漸變，td 不跟著設會瞬間換色、跟其他欄不同步 */
+  transition: background var(--p-datatable-transition-duration);
 }
 
 .dashboard-table-panel :deep(.p-datatable-tbody > tr:hover > td.p-datatable-frozen-column) {
