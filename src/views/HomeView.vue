@@ -174,7 +174,7 @@ const features = [
 
       <!-- 產品畫面：分頁切換＋截圖 -->
       <section id="product" class="lp-wrap lp-section">
-        <h2 v-reveal class="lp-h2">{{ t('landing.product.title1') }}<span class="lp-accent">{{ t('landing.product.title2') }}</span><svg class="lp-h2__icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg></h2>
+        <h2 v-reveal class="lp-h2">{{ t('landing.product.title1') }}<span class="lp-accent">{{ t('landing.product.title2') }}</span></h2>
         <p v-reveal="{ delay: 100 }" class="lp-lead">{{ t('landing.product.subtitle') }}</p>
 
         <div v-reveal="{ delay: 200 }" class="lp-tabs" role="tablist" :aria-label="t('landing.nav.product')">
@@ -240,7 +240,7 @@ const features = [
 
       <!-- 其他功能 -->
       <section id="features" class="lp-wrap lp-section lp-band lp-feats">
-        <h2 v-reveal class="lp-h2 lp-feats__title">{{ t('landing.features.title1') }}<span class="lp-accent">{{ t('landing.features.title2') }}</span><svg class="lp-h2__icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg></h2>
+        <h2 v-reveal class="lp-h2 lp-feats__title">{{ t('landing.features.title1') }}<span class="lp-accent">{{ t('landing.features.title2') }}</span></h2>
         <ul class="lp-feats__grid">
           <li v-for="(f, i) in features" :key="f.key" v-reveal="{ delay: (i % 2) * 90 + Math.floor(i / 2) * 60 }" class="lp-feats__item">
             <span class="lp-feats__icon" aria-hidden="true"><i class="pi" :class="f.icon"></i></span>
@@ -682,19 +682,6 @@ const features = [
   line-height: 1.25;
   letter-spacing: -0.01em;
   text-wrap: balance;
-}
-/* 區塊標題後的上漲走勢線＋箭頭（Lucide trending-up 造型，MIT；裝飾，主色） */
-.lp-h2__icon {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.25em;
-  vertical-align: -0.05em;
-  fill: none;
-  stroke: var(--lp-accent-text);
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .lp-lead {
   margin: 0.875rem auto 0;

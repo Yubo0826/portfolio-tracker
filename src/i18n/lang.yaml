@@ -1509,14 +1509,14 @@ landing:
     en: Switch to dark mode
     zh: 切換為深色模式
   heroLine1:
-    en: Know where your portfolio stands,
-    zh: 掌握投資組合
+    en: A portfolio tracker
+    zh: 投資組合追蹤器
   heroLine2:
-    en: and how to adjust it
-    zh: 一眼看清，方便追蹤
+    en: for long-term investors
+    zh: 為長期配置型投資人設計
   heroSubtitle:
-    en: Total value, allocation, and drift the moment you open it. When it's time to rebalance, see exactly what to buy and sell.
-    zh: 總價值、配置比例、偏離多少，打開就知道；需要調整時，直接算出該買賣什麼。
+    en: Log your stocks and ETFs to see total value, returns, and allocation in one place. When you drift from your targets, it shows exactly what to buy or sell to rebalance.
+    zh: 記錄你的股票與 ETF 持股，一覽總價值、報酬率與配置比例；偏離目標配置時，直接算出該買賣多少來再平衡。
   signIn:
     en: Sign in with Google
     zh: 使用 Google 登入
