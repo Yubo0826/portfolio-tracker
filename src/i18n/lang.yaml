@@ -1725,6 +1725,48 @@ landing:
         desc:
           en: Sector breakdown, holdings performance and top company exposure.
           zh: 產業分布、持股走勢比較與公司持有排行。
+  trust:
+    title1:
+      en: "Your data, "
+      zh: 你的資料，
+    title2:
+      en: only for you
+      zh: 只給你看
+    subtitle:
+      en: StockBar only records what you enter. Google sign-in shares just your email and name.
+      zh: StockBar 只記錄你自己輸入的內容，Google 登入只取得你的 email 與名稱。
+    policy:
+      en: Read the privacy policy
+      zh: 閱讀隱私權政策
+    items:
+      noBroker:
+        title:
+          en: No brokerage or bank login
+          zh: 不需要券商或銀行帳密
+        desc:
+          en: We never connect to your accounts. Holdings are entered by you or imported from a file.
+          zh: 不連結你的任何帳戶，持股由你手動輸入或匯入檔案。
+      noTrade:
+        title:
+          en: Cannot touch your money
+          zh: 碰不到你的錢
+        desc:
+          en: StockBar only records. It cannot place orders, move funds or withdraw anything.
+          zh: StockBar 只負責記錄，無法下單、轉帳或動用任何資金。
+      noSell:
+        title:
+          en: No ads, no tracking, never sold
+          zh: 沒有廣告、追蹤，也不賣資料
+        desc:
+          en: No analytics or tracking cookies, and your data is never sold or shared.
+          zh: 不使用分析與追蹤工具，資料不出售、不分享給任何人。
+      delete:
+        title:
+          en: Delete everything anytime
+          zh: 隨時刪除全部資料
+        desc:
+          en: Delete your account in settings and all of your data is removed right away.
+          zh: 在使用者設定刪除帳號，資料庫中你的所有資料會立即移除。
   cta:
     title:
       en: Put every account in one place

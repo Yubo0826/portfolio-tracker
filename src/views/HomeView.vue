@@ -116,6 +116,12 @@ const features = [
   { key: 'fx', icon: 'pi-dollar' },
   { key: 'analysis', icon: 'pi-chart-pie' },
 ]
+const trustItems = [
+  { key: 'noBroker', icon: 'pi-lock' },
+  { key: 'noTrade', icon: 'pi-ban' },
+  { key: 'noSell', icon: 'pi-eye-slash' },
+  { key: 'delete', icon: 'pi-trash' },
+]
 </script>
 
 <template>
@@ -236,6 +242,24 @@ const features = [
             <div>
               <h3>{{ t(`landing.features.items.${f.key}.title`) }}</h3>
               <p>{{ t(`landing.features.items.${f.key}.desc`) }}</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 資料安心：說清楚我們不碰什麼。版面沿用功能區的兩欄清單；內容要與 PrivacyView 一致 -->
+      <section id="trust" class="lp-wrap lp-section lp-feats">
+        <h2 v-reveal class="lp-h2 lp-feats__title">{{ t('landing.trust.title1') }}<span class="lp-accent">{{ t('landing.trust.title2') }}</span></h2>
+        <p v-reveal="{ delay: 100 }" class="lp-lead lp-trust__lead">
+          {{ t('landing.trust.subtitle') }}
+          <RouterLink to="/privacy" class="lp-footer__link">{{ t('landing.trust.policy') }}</RouterLink>
+        </p>
+        <ul class="lp-feats__grid">
+          <li v-for="(f, i) in trustItems" :key="f.key" v-reveal="{ delay: (i % 2) * 90 + Math.floor(i / 2) * 60 }" class="lp-feats__item">
+            <span class="lp-feats__icon" aria-hidden="true"><i class="pi" :class="f.icon"></i></span>
+            <div>
+              <h3>{{ t(`landing.trust.items.${f.key}.title`) }}</h3>
+              <p>{{ t(`landing.trust.items.${f.key}.desc`) }}</p>
             </div>
           </li>
         </ul>
@@ -1054,6 +1078,10 @@ const features = [
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* lp-lead 預設置中，這區標題靠左，說明跟著靠左 */
+.lp-trust__lead {
+  margin-inline: 0;
 }
 .lp-footer__link:hover {
   color: var(--lp-text);
