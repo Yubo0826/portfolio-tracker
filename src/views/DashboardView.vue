@@ -422,6 +422,10 @@
                 <span>{{ splitDisplayAmount(data.nativeCurrentPrice, 'price', data.currency).fraction }}</span>
                 <span class="ml-1 text-xs pb-0.5 font-normal text-[var(--p-text-muted-color)]">{{ splitDisplayAmount(data.nativeCurrentPrice, 'price', data.currency).code }}</span>
               </div>
+              <!-- 當日漲跌幅（Yahoo 即時報價，抓不到就不顯示） -->
+              <div v-if="dailyChange[data.symbol] != null" class="mt-0.5 text-xs tabular-nums" :class="dailyChange[data.symbol] >= 0 ? 'text-up' : 'text-down'">
+                {{ formatSignedNumber(dailyChange[data.symbol]) }}%
+              </div>
             </template>
           </Column>
 
@@ -538,6 +542,22 @@ const dividends = ref([])
 // 只看部分持股：空陣列 = 全部。小卡、配置、持股表與走勢圖（後端 holdings-chart 的 symbols 參數）都跟著篩選
 const selectedSymbols = ref([])
 // 依市值由大到小，前 VISIBLE_CHIPS 檔直接顯示成標籤，其餘收進「更多」
+// 持股表現價下方的當日漲跌幅：持股資料只存現價，另抓一次批次報價；代號清單變了才重抓
+const dailyChange = ref({})
+const holdingSymbolsKey = computed(() => holdingsStore.list.map(h => h.symbol).sort().join(','))
+let dailyChangeRequestId = 0
+watch(holdingSymbolsKey, async (key) => {
+  const id = ++dailyChangeRequestId
+  if (!key) return (dailyChange.value = {})
+  try {
+    const data = await api.get('/api/yahoo/quote?' + key.split(',').map(s => 'symbol=' + encodeURIComponent(s)).join('&'))
+    if (id !== dailyChangeRequestId) return
+    dailyChange.value = Object.fromEntries([].concat(data ?? []).filter(q => q?.symbol).map(q => [q.symbol, q.regularMarketChangePercent ?? null]))
+  } catch {
+    if (id === dailyChangeRequestId) dailyChange.value = {}
+  }
+}, { immediate: true })
+
 const symbolOptions = computed(() => [...holdingsStore.list].sort((a, b) => b.currentValue - a.currentValue).map(h => h.symbol))
 const VISIBLE_CHIPS = 8
 const visibleSymbols = computed(() => symbolOptions.value.slice(0, VISIBLE_CHIPS))
