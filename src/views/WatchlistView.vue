@@ -67,7 +67,7 @@
     </Dialog>
 
     <div class="card-table">
-    <DataTable :value="store.items" :loading="store.isLoading" dataKey="symbol" tableStyle="min-width: 50rem" rowHover>
+    <DataTable :value="store.items" :loading="store.isLoading" dataKey="symbol" tableStyle="min-width: 50rem" rowHover scrollable>
       <Column field="symbol" sortable :header="$t('symbol')">
         <template #body="{ data }">
           <RouterLink
@@ -128,30 +128,9 @@
           </div>
         </template>
       </Column>
-      <Column headerStyle="width: 6rem" bodyClass="row-actions">
+      <Column v-if="!store.isReadOnly" headerStyle="width: 4rem" frozen alignFrozen="right">
         <template #body="{ data }">
-          <Button
-            icon="pi pi-pencil"
-            text
-            rounded
-            severity="secondary"
-            size="small"
-            :disabled="store.isReadOnly"
-            :aria-label="`${$t('edit')} ${$t('targetPrice')}`"
-            v-tooltip.top="{ value: `${$t('edit')} ${$t('targetPrice')}`, showDelay: 500 }"
-            @click="startEdit(data)"
-          />
-          <Button
-            icon="pi pi-trash"
-            text
-            rounded
-            severity="secondary"
-            size="small"
-            :disabled="store.isReadOnly"
-            :aria-label="$t('removeFromWatchlist')"
-            v-tooltip.top="{ value: $t('removeFromWatchlist'), showDelay: 500 }"
-            @click="confirmRemove(data.symbol)"
-          />
+          <Button icon="pi pi-ellipsis-v" :aria-label="$t('action')" aria-haspopup="true" aria-controls="watchlist-row-menu" text rounded severity="secondary" @click="openRowMenu($event, data)" />
         </template>
       </Column>
 
@@ -160,15 +139,18 @@
       </template>
     </DataTable>
     </div>
+
+    <Menu id="watchlist-row-menu" ref="rowMenu" :model="rowMenuItems" popup />
   </div>
 </template>
 
 <script setup>
-import { nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useConfirm } from 'primevue/useconfirm'
 import debounce from 'lodash/debounce'
 import NoData from '@/components/NoData.vue'
+import Menu from 'primevue/menu'
 import api from '@/utils/api'
 import * as toast from '@/composables/toast'
 import { useWatchlistStore } from '@/stores/watchlist'
@@ -248,6 +230,19 @@ const onTargetBlur = async (item) => {
   } catch (error) {
     toast.error(t('saveFailed'), error.message)
   }
+}
+
+// 列操作：整張表共用一個 popup Menu，開啟時記下是哪一列（同投資組合列表）
+const rowMenu = ref()
+const rowMenuItem = ref(null)
+const rowMenuItems = computed(() => [
+  { label: `${t('edit')} ${t('targetPrice')}`, icon: 'pi pi-pencil', command: () => startEdit(rowMenuItem.value) },
+  { separator: true },
+  { label: t('removeFromWatchlist'), icon: 'pi pi-trash', command: () => confirmRemove(rowMenuItem.value.symbol) },
+])
+const openRowMenu = (event, item) => {
+  rowMenuItem.value = item
+  rowMenu.value.toggle(event)
 }
 
 const confirmRemove = (symbol) => {
