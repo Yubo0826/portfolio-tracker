@@ -478,6 +478,19 @@ pages:
             zh: 區間最高／最低：區間內帳戶市值的最高點與最低點。
           - en: "Max drawdown: the largest fall from a peak to a later low on the time-weighted return curve, so a large sell isn't mistaken for a loss."
             zh: 最大回撤：在時間加權報酬曲線上，從高點到之後低點的最大跌幅；大筆賣出不會被誤算成虧損。
+
+      - title:
+          en: Backtest vs. benchmark
+          zh: 回測：改買基準
+        list:
+          - en: "Each day's net deposit in this portfolio is used to buy the benchmark (VT, VOO, QQQ or 0050) at that day's close; a net withdrawal sells it, but never below zero shares."
+            zh: 組合每天的淨投入，改用當天收盤價買進基準（VT、VOO、QQQ 或 0050）；淨提出就賣出基準，最多賣光、不放空。
+          - en: "Difference = my portfolio's value − the benchmark's value today. Since both received the same money on the same days, this is the money-weighted comparison."
+            zh: 差額 ＝ 我的組合市值 − 基準市值。兩邊在同樣的日子投入同樣的錢，所以這就是考慮投入時間與金額的比較。
+          - en: "TWR is calculated the same way as on the total value chart, over the full history, for both sides."
+            zh: 時間加權報酬的算法同總價值走勢，兩邊都用完整歷史計算。
+          - en: "Both sides use closing prices without dividends, and values are converted to your display currency with each day's FX rate."
+            zh: 兩邊都用收盤價、不含配息，並以每天的歷史匯率換成顯示幣別。
           - en: "From high: how far the latest point is below the period's peak on the same curve."
             zh: 距高點：同一條曲線上，最新一點距區間最高點的跌幅。
           - en: "Dividends are not in the daily value series, so period returns reflect price changes only."

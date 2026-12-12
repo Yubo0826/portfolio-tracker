@@ -738,6 +738,36 @@ companyExposureHint:
 directHolding:
   en: Direct
   zh: 直接持有
+backtestTitle:
+  en: Backtest vs. Benchmark
+  zh: 回測：改買基準
+backtestBenchmark:
+  en: Benchmark
+  zh: 比較基準
+backtestMine:
+  en: My portfolio
+  zh: 我的組合
+backtestIfBought:
+  en: If bought {symbol}
+  zh: 若改買 {symbol}
+backtestDiff:
+  en: Difference
+  zh: 差額
+backtestAhead:
+  en: Ahead of {symbol}
+  zh: 領先 {symbol}
+backtestBehind:
+  en: Behind {symbol}
+  zh: 落後 {symbol}
+backtestTwr:
+  en: TWR
+  zh: 時間加權報酬
+backtestInvested:
+  en: Net invested
+  zh: 累計淨投入
+backtestHint:
+  en: Every buy and sell in this portfolio is replayed as buying or selling the benchmark on the same day for the same amount. Both sides use closing prices without dividends. Historical backtest only, not investment advice.
+  zh: 把這個組合的每筆買賣，改成同一天、同樣金額買賣基準。兩邊都用收盤價、不含配息。僅為歷史回測，不構成投資建議。
 
 # 圓餅圖/配置
 actualAllocation:
