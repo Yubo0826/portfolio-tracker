@@ -3,133 +3,138 @@
     <!-- 頁面標題由 App.vue 統一渲染，這裡只放說明與總和 -->
     <p class="set-intro">{{ $t('setTargetsSubtitle') }}</p>
 
-    <!-- ============ Target weights ============ -->
-    <section class="set-group">
-      <div class="set-group__head">
-        <span>{{ $t('allocTargetsGroup') }}</span>
-        <span class="alloc-badge" :class="isTotalOk ? 'alloc-badge--ok' : 'alloc-badge--err'">{{ totalTarget }}%</span>
-      </div>
-      <div class="set-group__body">
-        <div
-          v-for="(asset, index) in assets"
-          :key="asset.symbol || index"
-          class="set-row alloc-row"
-        >
-          <span class="alloc-bar" :style="{ background: colorFor(index) }" />
-
-          <span class="flex flex-col gap-0.5 min-w-0">
-            <span class="alloc-symbol">{{ asset.symbol || '—' }}</span>
-            <span v-if="isCustom(asset.symbol)" class="alloc-custom-tag">{{ $t('customAssetTag') }}</span>
-          </span>
-
-          <span class="alloc-name">{{ asset.name }}</span>
-
-          <div class="alloc-controls">
-            <InputNumber
-              v-model="asset.target"
-              class="alloc-num"
-              suffix="%"
-              :min="0"
-              :max="100"
-              :maxFractionDigits="1"
-              size="small"
-              input-class="alloc-input"
-            />
-
-            <Button
-              v-tooltip.top="{ value: $t('delete'), showDelay: 500 }"
-              icon="pi pi-trash"
-              :aria-label="$t('delete')"
-              text
-              severity="danger"
-              size="small"
-              rounded
-              @click="removeAsset(index)"
-            />
+    <!-- 寬螢幕左右兩欄：左＝目標比例＋預覽，右＝新增追蹤資產；窄螢幕依序堆疊 -->
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div class="flex min-w-0 flex-col gap-6">
+        <!-- ============ Target weights ============ -->
+        <section class="set-group">
+          <div class="set-group__head">
+            <span>{{ $t('allocTargetsGroup') }}</span>
+            <span class="alloc-badge" :class="isTotalOk ? 'alloc-badge--ok' : 'alloc-badge--err'">{{ totalTarget }}%</span>
           </div>
-        </div>
-
-        <div v-if="assets.length === 0" class="set-row alloc-empty">
-          {{ $t('allocEmpty') }}
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ Add tracked asset ============ -->
-    <section class="set-group">
-      <div class="set-group__head">{{ $t('addTrackedAsset') }}</div>
-      <div class="set-group__body">
-        <div class="set-row">
-          <label class="set-label">{{ $t('allocSearchLabel') }}</label>
-          <div class="alloc-search">
-            <SymbolAutoComplete
-              v-model="selectedSymbol"
-              @update="addFromSearch"
-            />
-          </div>
-          <p class="set-help">{{ $t('allocSearchHint') }}</p>
-        </div>
-
-        <div class="set-row">
-          <div class="set-label">{{ $t('quickPick') }}</div>
-          <div v-if="candidates.length" class="flex flex-wrap gap-2">
-            <button
-              v-for="(c, i) in candidates"
-              :key="c.symbol"
-              type="button"
-              class="alloc-chip"
-              @click="addFromHolding(c)"
+          <div class="set-group__body">
+            <div
+              v-for="(asset, index) in assets"
+              :key="asset.symbol || index"
+              class="set-row alloc-row"
             >
-              <!-- 圓點色＝加入後會拿到的色條色（接在現有標的後面），點下去顏色不會變 -->
-              <span class="alloc-chip-dot" :style="{ background: colorFor(assets.length + i) }" aria-hidden="true" />
-              <span class="alloc-chip-symbol">{{ c.symbol }}</span>
-              <i class="pi pi-plus" style="font-size: 0.62rem; color: var(--p-text-muted-color)" />
-            </button>
-          </div>
-          <p v-else class="set-help">{{ $t('allNamedInAllocation') }}</p>
-        </div>
-      </div>
-    </section>
+              <span class="alloc-bar" :style="{ background: colorFor(index) }" />
 
-    <!-- ============ Target preview ============ -->
-    <section class="set-group">
-      <div class="set-group__head">{{ $t('targetPreview') }}</div>
-      <div class="set-group__body">
-        <div class="set-row flex items-center gap-5 flex-wrap">
-          <div class="alloc-donut">
-            <svg viewBox="0 0 180 180" width="170" height="170" style="transform: rotate(-90deg)">
-              <circle
-                cx="90" cy="90" :r="donutRadius"
-                fill="none" :stroke="donutTrackColor" :stroke-width="26"
-              />
-              <circle
-                v-for="(seg, i) in donutSegments"
-                :key="i"
-                cx="90" cy="90" :r="donutRadius"
-                fill="none"
-                :stroke="seg.color"
-                :stroke-width="26"
-                :stroke-dasharray="seg.dash"
-                :stroke-dashoffset="seg.offset"
-              />
-            </svg>
-            <div class="alloc-donut-center">
-              <span class="alloc-donut-label">{{ $t('targetPreview') }}</span>
-              <span class="alloc-donut-total">{{ totalTarget }}%</span>
+              <span class="flex flex-col gap-0.5 min-w-0">
+                <span class="alloc-symbol">{{ asset.symbol || '—' }}</span>
+                <span v-if="isCustom(asset.symbol)" class="alloc-custom-tag">{{ $t('customAssetTag') }}</span>
+              </span>
+
+              <span class="alloc-name">{{ asset.name }}</span>
+
+              <div class="alloc-controls">
+                <InputNumber
+                  v-model="asset.target"
+                  class="alloc-num"
+                  suffix="%"
+                  :min="0"
+                  :max="100"
+                  :maxFractionDigits="1"
+                  size="small"
+                  input-class="alloc-input"
+                />
+
+                <Button
+                  v-tooltip.top="{ value: $t('delete'), showDelay: 500 }"
+                  icon="pi pi-trash"
+                  :aria-label="$t('delete')"
+                  text
+                  severity="danger"
+                  size="small"
+                  rounded
+                  @click="removeAsset(index)"
+                />
+              </div>
+            </div>
+
+            <div v-if="assets.length === 0" class="set-row alloc-empty">
+              {{ $t('allocEmpty') }}
             </div>
           </div>
+        </section>
 
-          <ul class="alloc-legend">
-            <li v-for="lg in donutLegend" :key="lg.name" class="alloc-legend-item">
-              <span class="alloc-legend-dot" :style="{ background: lg.color }" />
-              <span class="alloc-legend-name">{{ lg.name }}</span>
-              <span class="alloc-legend-pct">{{ lg.pct }}</span>
-            </li>
-            <li v-if="donutLegend.length === 0" class="alloc-legend-empty">{{ $t('allocEmpty') }}</li>
-          </ul>
-        </div>
+        <!-- ============ Target preview ============ -->
+        <section class="set-group">
+          <div class="set-group__head">{{ $t('targetPreview') }}</div>
+          <div class="set-group__body">
+            <div class="set-row flex items-center gap-5 flex-wrap">
+              <div class="alloc-donut">
+                <svg viewBox="0 0 180 180" width="170" height="170" style="transform: rotate(-90deg)">
+                  <circle
+                    cx="90" cy="90" :r="donutRadius"
+                    fill="none" :stroke="donutTrackColor" :stroke-width="26"
+                  />
+                  <circle
+                    v-for="(seg, i) in donutSegments"
+                    :key="i"
+                    cx="90" cy="90" :r="donutRadius"
+                    fill="none"
+                    :stroke="seg.color"
+                    :stroke-width="26"
+                    :stroke-dasharray="seg.dash"
+                    :stroke-dashoffset="seg.offset"
+                  />
+                </svg>
+                <div class="alloc-donut-center">
+                  <span class="alloc-donut-label">{{ $t('targetPreview') }}</span>
+                  <span class="alloc-donut-total">{{ totalTarget }}%</span>
+                </div>
+              </div>
+
+              <ul class="alloc-legend">
+                <li v-for="lg in donutLegend" :key="lg.name" class="alloc-legend-item">
+                  <span class="alloc-legend-dot" :style="{ background: lg.color }" />
+                  <span class="alloc-legend-name">{{ lg.name }}</span>
+                  <span class="alloc-legend-pct">{{ lg.pct }}</span>
+                </li>
+                <li v-if="donutLegend.length === 0" class="alloc-legend-empty">{{ $t('allocEmpty') }}</li>
+              </ul>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+
+      <!-- ============ Add tracked asset ============ -->
+      <section class="set-group min-w-0">
+        <div class="set-group__head">{{ $t('addTrackedAsset') }}</div>
+        <div class="set-group__body">
+          <div class="set-row">
+            <label class="set-label">{{ $t('allocSearchLabel') }}</label>
+            <div class="alloc-search">
+              <SymbolAutoComplete
+                v-model="selectedSymbol"
+                @update="addFromSearch"
+              />
+            </div>
+            <p class="set-help">{{ $t('allocSearchHint') }}</p>
+          </div>
+
+          <div class="set-row">
+            <div class="set-label">{{ $t('quickPick') }}</div>
+            <div v-if="candidates.length" class="flex flex-wrap gap-2">
+              <button
+                v-for="(c, i) in candidates"
+                :key="c.symbol"
+                type="button"
+                class="alloc-chip"
+                @click="addFromHolding(c)"
+              >
+                <!-- 圓點色＝加入後會拿到的色條色（接在現有標的後面），點下去顏色不會變 -->
+                <span class="alloc-chip-dot" :style="{ background: colorFor(assets.length + i) }" aria-hidden="true" />
+                <span class="alloc-chip-symbol">{{ c.symbol }}</span>
+                <i class="pi pi-plus" style="font-size: 0.62rem; color: var(--p-text-muted-color)" />
+              </button>
+            </div>
+            <p v-else class="set-help">{{ $t('allNamedInAllocation') }}</p>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- 儲存／取消放在頁面標題列右側（App.vue 的 #page-title-aside） -->
     <Teleport v-if="!auth.isDemo" defer to="#page-title-aside">
