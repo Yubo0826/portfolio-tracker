@@ -156,6 +156,7 @@
 
 <script setup>
 import { ref, computed, watch } from "vue";
+import { onBeforeRouteLeave } from "vue-router";
 import InputNumber from "primevue/inputnumber";
 import Button from "primevue/button";
 import * as toast from '@/composables/toast';
@@ -258,6 +259,9 @@ const isTotalOk = computed(() => Math.round(totalTarget.value) === 100);
 const saveButtonDisabled = computed(
   () => JSON.stringify(assets.value) === JSON.stringify(oldAssets.value)
 );
+
+// 切到再平衡分頁或離開頁面時，未儲存的修改會遺失，先確認
+onBeforeRouteLeave(() => saveButtonDisabled.value || window.confirm(t('unsavedAllocationConfirm')));
 
 // 儲存
 const saveAllocation = async () => {

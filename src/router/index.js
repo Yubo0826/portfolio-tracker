@@ -35,16 +35,16 @@ const router = createRouter({
       name: 'portfolio',
       component: () => import('../views/PortfolioView.vue'),
     },
+    // 設定目標配置與再平衡合併成一頁兩個分頁；沿用原本的路由名稱，既有連結不用改
     {
       path: '/allocation',
-      name: 'allocation',
-      component: () => import('../views/AllocationView.vue'),
+      component: () => import('../views/AllocationRebalanceView.vue'),
+      children: [
+        { path: '', name: 'allocation', component: () => import('../views/AllocationView.vue') },
+        { path: 'rebalance', name: 'rebalancing', component: () => import('../views/RebalancingView.vue') },
+      ],
     },
-    {
-      path: '/rebalancing',
-      name: 'rebalancing',
-      component: () => import('../views/RebalancingView.vue'),
-    },
+    { path: '/rebalancing', redirect: '/allocation/rebalance' }, // 舊網址
     {
       path: '/backtesting',
       name: 'backtesting',

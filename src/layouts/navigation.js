@@ -32,17 +32,10 @@ export function buildSidebarSections(t) {
       items: [
         {
           key: 'allocation',
-          label: t('setTargets'),
+          label: t('allocationRebalance'),
           to: '/allocation',
           icon: 'pi pi-chart-pie',
           activePaths: ['/allocation'],
-        },
-        {
-          key: 'rebalancing',
-          label: t('rebalance'),
-          to: '/rebalancing',
-          icon: 'pi pi-sliders-h',
-          activePaths: ['/rebalancing'],
         },
         {
           key: 'backtesting',

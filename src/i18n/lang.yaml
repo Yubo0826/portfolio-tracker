@@ -752,6 +752,12 @@ targetAllocation:
 setTargets:
   en: Set Target Allocation
   zh: 設定目標配置
+allocationRebalance:
+  en: Allocation & Rebalance
+  zh: 配置與再平衡
+unsavedAllocationConfirm:
+  en: Your target allocation has unsaved changes. Leave and discard them?
+  zh: 目標配置尚未儲存，確定要離開並捨棄變更嗎？
 actualPercentage:
   en: Actual %
   zh: 實際比例

@@ -286,7 +286,7 @@ pages:
     title:
       en: Rebalance
       zh: 再平衡
-    to: /rebalancing
+    to: /allocation/rebalance
     intro:
       en: Rebalancing compares your current weights with your targets and suggests how many shares to buy or sell to get back on target.
       zh: 再平衡會比較目前比例與目標配置，建議要買賣多少股，才能讓投資組合回到目標比例。
