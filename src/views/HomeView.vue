@@ -285,6 +285,7 @@ const trustItems = [
 
     <footer class="lp-wrap lp-footer">
       &copy; {{ year }} StockBar ·
+      <RouterLink to="/about" class="lp-footer__link">{{ t('about') }}</RouterLink> ·
       <RouterLink to="/privacy" class="lp-footer__link">{{ t('privacyPolicy') }}</RouterLink>
     </footer>
   </div>

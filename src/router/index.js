@@ -29,10 +29,9 @@ const router = createRouter({
     // 舊網址導到 PortfolioView 的對應分頁，保留書籤可用
     { path: '/:tab(holdings|transactions|dividends)', redirect: (to) => `/portfolio/${to.params.tab}` },
 
-    { path: '/portfolio/analysis', redirect: '/dashboard' }, // 組合分析已併進儀表板
     // 用路由參數承載分頁值，只允許這四種
     {
-      path: '/portfolio/:tab(holdings|transactions|dividends|fx)',
+      path: '/portfolio/:tab(holdings|transactions|dividends|fx|analysis)',
       name: 'portfolio',
       component: () => import('../views/PortfolioView.vue'),
     },
@@ -78,6 +77,11 @@ const router = createRouter({
       path: '/privacy',
       name: 'privacy',
       component: () => import('../views/PrivacyView.vue'),
+    },
+    {
+      path: '/about',
+      name: 'about',
+      component: () => import('../views/AboutView.vue'),
     },
     {
       path: '/:pathMatch(.*)*',

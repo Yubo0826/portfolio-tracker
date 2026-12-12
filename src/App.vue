@@ -249,6 +249,7 @@ const currentPageLabel = computed(() => {
   if (route.name === 'user-settings') return t('userSettings')
   if (route.name === 'user-guide') return t('userGuide')
   if (route.name === 'privacy') return t('privacyPolicy')
+  if (route.name === 'about') return t('about')
 
   const activeItem = sidebarSections.value
     .flatMap((section) => section.items)
@@ -369,6 +370,7 @@ const choice = (label, selected, command) => ({ label, icon: selected ? 'pi pi-c
 const menuItems = computed(() => {
   const list = [
     { label: t('userGuide'), icon: 'pi pi-book', command: () => router.push('/user-guide') },
+    { label: t('about'), icon: 'pi pi-info-circle', command: () => router.push('/about') },
     { separator: true },
     { label: t('preferences.title'), icon: 'pi pi-sliders-h', command: () => { preferencesVisible.value = true } },
     { label: t('language'), icon: 'pi pi-language', items: [

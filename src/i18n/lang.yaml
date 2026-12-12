@@ -717,6 +717,9 @@ sectorOther:
   zh: 其他／未分類
 
 # 資產明細「組合分析」分頁
+portfolioAnalysis:
+  en: Analysis
+  zh: 組合分析
 portfolioSectorTitle:
   en: Sector Breakdown
   zh: 產業分布
@@ -1230,8 +1233,8 @@ GetStarted:
 
 # User Guide
 userGuide:
-  en: User Guide
-  zh: 使用者指南
+  en: Guide
+  zh: 指南
 addTransaction:
   en: Add Transaction
   zh: 新增交易
@@ -2002,6 +2005,9 @@ nextPage:
 privacyPolicy:
   en: Privacy policy
   zh: 隱私權政策
+about:
+  en: About
+  zh: 關於
 deleteAccount:
   title:
     en: Delete account

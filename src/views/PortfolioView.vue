@@ -21,13 +21,14 @@ import HoldingsView from './HoldingsView.vue'
 import TransactionsView from './TransactionsView.vue'
 import DividendsView from './DividendsView.vue'
 import FxExchangesView from './FxExchangesView.vue'
+import PortfolioAnalysis from '@/components/PortfolioAnalysis.vue'
 
-const views = { holdings: HoldingsView, transactions: TransactionsView, dividends: DividendsView, fx: FxExchangesView }
+const views = { holdings: HoldingsView, transactions: TransactionsView, dividends: DividendsView, fx: FxExchangesView, analysis: PortfolioAnalysis }
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const VALID_TABS = ['holdings', 'transactions', 'dividends', 'fx']
+const VALID_TABS = ['holdings', 'transactions', 'dividends', 'fx', 'analysis']
 const normalize = (t) => (VALID_TABS.includes(t) ? t : 'holdings')
 
 const route = useRoute()
@@ -42,6 +43,7 @@ const options = computed(() =>
     { label: t('transactions'), value: 'transactions' },
     { label: t('dividends'), value: 'dividends' },
     { label: t('fxExchanges'), value: 'fx' },
+    { label: t('portfolioAnalysis'), value: 'analysis' },
   ].map((o) => ({ ...o, key: o.value, to: { name: 'portfolio', params: { tab: o.value } }, active: tab.value === o.value }))
 )
 </script>
