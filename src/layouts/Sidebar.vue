@@ -8,7 +8,7 @@
       >
         <div class="sidebar-top">
           <div class="sidebar-top-row">
-            <button type="button" class="back-btn" :title="t('dashboard')" :tabindex="collapsed ? -1 : null" @click="goDashboard">
+            <button type="button" class="back-btn" :title="t('dashboard')" @click="goDashboard">
               <i v-if="!persistent" class="pi pi-arrow-left"></i>
               <img src="/stockbar-logo.svg" alt="" class="h-6" />
               <span class="sidebar-brand">
@@ -33,7 +33,7 @@
 
           <template v-for="(section, index) in sidebarSections" :key="section.key">
             <div class="menu-group">
-              <!-- 標題一律佔位，收合時只淡出文字（第二段起改顯示分隔線），項目才不會上下跳動 -->
+              <!-- 第二段起標題一律佔位，收合時只淡出文字、改顯示分隔線；第一段標題收合時高度縮成 0，頂部才不會空一大塊 -->
               <div class="menu-section-label" :class="{ 'menu-section-label--divider': index > 0 }">
                 <span class="menu-section-label__text">{{ section.label }}</span>
               </div>
@@ -42,7 +42,7 @@
                   :to="item.to"
                   class="menu-item"
                   :class="{ active: isNavItemActive(item) }"
-                  v-tooltip.right="{ value: item.label, showDelay: 500, disabled: !collapsed }"
+                  v-tooltip.right="{ value: item.label, showDelay: 100, disabled: !collapsed }"
                   @click="closeDrawer"
                 >
                   <span class="menu-item-left">
@@ -61,7 +61,7 @@
             type="button"
             class="menu-item sidebar-collapse-btn"
             :aria-label="collapsed ? t('expandSidebar') : t('collapseSidebar')"
-            v-tooltip.right="{ value: t('expandSidebar'), showDelay: 500, disabled: !collapsed }"
+            v-tooltip.right="{ value: t('expandSidebar'), showDelay: 100, disabled: !collapsed }"
             @click="toggleCollapsed"
           >
             <span class="menu-item-left">
@@ -278,7 +278,11 @@ const goDashboard = () => {
   .sidebar,
   .sidebar-fade-enter-active,
   .sidebar-fade-leave-active,
-  .sidebar .back-btn,
+  .sidebar .sidebar-brand,
+  .sidebar .menu-item,
+  .sidebar .menu-item i,
+  .sidebar .menu-item-icon,
+  .sidebar .menu-section-label,
   .sidebar .menu-item-label,
   .sidebar .menu-section-label__text,
   .sidebar .menu-section-label--divider::before {
@@ -348,22 +352,22 @@ const goDashboard = () => {
   color: var(--sidebar-text);
 }
 
-/* 收合時 logo 淡出（收合鈕已移到底部，頂列只剩 logo） */
-.back-btn {
-  transition: opacity 0.16s ease 0.1s, visibility 0s;
+/* 收合時只淡出「StockBar」字樣，logo 圖示留著當品牌錨點，也還能點回 Dashboard */
+.sidebar-brand {
+  transition: opacity 0.16s ease 0.1s;
 }
 
-.sidebar--collapsed .back-btn {
+.sidebar--collapsed .sidebar-brand {
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.1s ease, visibility 0s linear 0.1s;
+  transition: opacity 0.1s ease;
 }
 
+/* 左右內距 7px：24px logo 的中心（7+12）才會跟下方選單 icon 的中心（12+7）對齊 */
 .back-btn {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 8px 7px;
   color: var(--sidebar-text-muted);
   background: none;
   border: none;
@@ -467,7 +471,7 @@ const goDashboard = () => {
   text-decoration: none;
   font-size: 13px;
   font-weight: 400;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, padding 0.16s ease;
 }
 
 .menu-item-left {
@@ -485,7 +489,7 @@ const goDashboard = () => {
   font-weight: inherit;
   text-align: center;
   flex-shrink: 0;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, width 0.16s ease, font-size 0.16s ease;
 }
 
 .menu-item:hover i {
@@ -500,6 +504,23 @@ const goDashboard = () => {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+}
+
+/* 收合時只剩 icon，放大到 18px 好辨認；左右內距同步 12→10，
+   10+9 = 12+7，icon 中心不動，收合寬度（useSidebarCollapse 的 86px）也不用改 */
+.menu-item-icon {
+  transition: width 0.16s ease, height 0.16s ease;
+}
+
+.sidebar--collapsed .menu-item {
+  padding-inline: 10px;
+}
+
+.sidebar--collapsed .menu-item i,
+.sidebar--collapsed .menu-item-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
 }
 
 /* 圓角矩形導覽（參照 Reddit）：不用主題色，全用中性灰；hover 疊 8% 前景色，
@@ -522,6 +543,14 @@ const goDashboard = () => {
   color: var(--sidebar-text-muted);
   white-space: nowrap;
   overflow: hidden;
+  max-height: 40px;
+  transition: max-height 0.16s ease, padding 0.16s ease;
+}
+
+/* 第一段標題沒有分隔線可顯示，收合時直接收起高度 */
+.sidebar--collapsed .menu-section-label:not(.menu-section-label--divider) {
+  max-height: 0;
+  padding-block: 0;
 }
 
 /* 收合時第二段起的標題位置畫一條分隔線 */
