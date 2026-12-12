@@ -218,12 +218,12 @@ portfolioDeleted:
 portfolioDuplicated:
   en: Portfolio "{name}" duplicated
   zh: 已建立投資組合副本「{name}」
-portfolioDeletedConfirm:
-  en: Are you sure you want to delete the selected portfolios? This action cannot be undone.
-  zh: 確定要刪除選取的投資組合嗎？此操作無法復原。
 deletePortfolioConfirm:
   en: Are you sure you want to delete portfolio "{name}"? This action cannot be undone.
   zh: 確定要刪除投資組合「{name}」嗎？此操作無法復原。
+typePortfolioNameToConfirm:
+  en: Type the portfolio name "{name}" to confirm
+  zh: 請輸入投資組合名稱「{name}」以確認
 allPortfolios:
   en: Portfolios
   zh: 投資組合

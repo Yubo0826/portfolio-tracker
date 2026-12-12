@@ -79,11 +79,32 @@
 
       </DataTable>
       </div>
+
+      <Dialog v-model:visible="deleteVisible" modal :header="$t('warn')" :style="{ width: '28rem' }" :breakpoints="{ '640px': '92vw' }">
+        <div class="flex flex-col gap-3">
+          <p class="text-sm">{{ $t('deletePortfolioConfirm', { name: deleteTarget?.name }) }}</p>
+          <label for="delete-confirm-portfolio" class="text-sm text-muted-color">
+            {{ $t('typePortfolioNameToConfirm', { name: deleteTarget?.name }) }}
+          </label>
+          <InputText
+            id="delete-confirm-portfolio"
+            v-model="deleteNameInput"
+            autocomplete="off"
+            fluid
+            :placeholder="deleteTarget?.name"
+            @keydown.enter="removePortfolio"
+          />
+        </div>
+        <template #footer>
+          <Button :label="$t('cancel')" severity="secondary" text @click="deleteVisible = false" />
+          <Button :label="$t('delete')" severity="danger" :disabled="!deleteNameMatches" :loading="deleting" @click="removePortfolio" />
+        </template>
+      </Dialog>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useCurrency } from '@/composables/useCurrency'
 import * as toast from '@/composables/toast'
 import { useI18n } from 'vue-i18n'
@@ -93,9 +114,6 @@ import { useAuthStore } from '@/stores/auth'
 
 import PortfolioFormDialog from '@/components/PortfolioFormDialog.vue'
 import ImportDataDialog from '@/components/ImportDataDialog.vue'
-
-import { useConfirm } from "primevue/useconfirm";
-const confirm = useConfirm();
 
 const portfolioStore = usePortfolioStore()
 const auth = useAuthStore()
@@ -198,90 +216,37 @@ const duplicatePortfolio = async (id) => {
   }
 }
 
-// 刪除確認倒數計時
-
-const countdown = ref(5);
-const disabled = ref(true);
-let interval;
+// 刪除確認：需輸入投資組合名稱（去頭尾空白後完全相符）才能按刪除
+const deleteTarget = ref(null)
+const deleteVisible = ref(false)
+const deleteNameInput = ref('')
+const deleting = ref(false)
+const deleteNameMatches = computed(() =>
+  !!deleteTarget.value && deleteNameInput.value.trim() === deleteTarget.value.name.trim()
+)
 
 const showDeleteConfirm = (id) => {
-    countdown.value = 5;
-    disabled.value = true;
+  const p = portfolioStore.portfolios.find(p => p.id === id)
+  if (!p) return
+  deleteTarget.value = p
+  deleteNameInput.value = ''
+  deleteVisible.value = true
+}
 
-    confirm.require({
-        message: t('portfolioDeletedConfirm'),
-        header: t('warn'),
-        icon: 'pi pi-info-circle',
-        rejectProps: {
-            label: t('cancel'),
-            severity: 'secondary',
-            outlined: true
-        },
-        acceptProps: {
-            label: `${t('delete')} (${countdown.value})`,
-            severity: 'danger',
-            disabled: disabled.value
-        },
-        reject: () => {
-            clearInterval(interval);
-        }
-    });
-
-    interval = setInterval(() => {
-        countdown.value--;
-        if (countdown.value > 0) {
-            // 每秒更新 label
-            confirm.require({
-                message: t('portfolioDeletedConfirm'),
-                header: t('warn'),
-                icon: 'pi pi-info-circle',
-                rejectProps: {
-                    label: t('cancel'),
-                    severity: 'secondary',
-                    outlined: true
-                },
-                acceptProps: {
-                    label: `${t('delete')} (${countdown.value})`,
-                    severity: 'danger',
-                    disabled: true
-                },
-                reject: () => {
-                    clearInterval(interval);
-                }
-            });
-        } else {
-            clearInterval(interval);
-            disabled.value = false;
-            confirm.require({
-                message: t('portfolioDeletedConfirm'),
-                header: t('warn'),
-                icon: 'pi pi-info-circle',
-                rejectProps: {
-                    label: t('cancel'),
-                    severity: 'secondary',
-                    outlined: true
-                },
-                acceptProps: {
-                    label: t('delete'),
-                    severity: 'danger',
-                    disabled: false
-                },
-                accept: async () => {
-                    await portfolioStore.removePortfolio([id]);
-                    toast.success(t('portfolioDeleted'));
-                    clearInterval(interval);
-                },
-                reject: () => {
-                    clearInterval(interval);
-                }
-            });
-        }
-    }, 1000);
-};
-
-onUnmounted(() => {
-    clearInterval(interval);
-});
+const removePortfolio = async () => {
+  if (!deleteNameMatches.value || deleting.value) return
+  try {
+    deleting.value = true
+    await portfolioStore.removePortfolio([deleteTarget.value.id])
+    toast.success(t('portfolioDeleted'))
+    deleteVisible.value = false
+  } catch (error) {
+    console.error('Error deleting portfolio:', error)
+    toast.error(t('errorOccurred'), error.message || '')
+  } finally {
+    deleting.value = false
+  }
+}
 
 </script>
 

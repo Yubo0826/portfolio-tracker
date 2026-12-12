@@ -377,8 +377,8 @@ pages:
         list:
           - en: Duplicate copies the portfolio's settings and all its transactions into a new portfolio named "… copy".
             zh: 「製作副本」會複製設定與全部交易，建立名為「… 副本」的新組合。
-          - en: Deleting a portfolio removes all its data and cannot be undone. The Delete button unlocks after a 5-second countdown.
-            zh: 刪除投資組合會移除其所有資料且無法復原，「刪除」按鈕需等 5 秒倒數後才能按下。
+          - en: Deleting a portfolio removes all its data and cannot be undone. Type the portfolio's name to unlock the Delete button.
+            zh: 刪除投資組合會移除其所有資料且無法復原，需輸入投資組合名稱後才能按下「刪除」。
 
   user-settings:
     title:
