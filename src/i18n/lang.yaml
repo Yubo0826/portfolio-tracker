@@ -738,6 +738,12 @@ companyExposureHint:
 directHolding:
   en: Direct
   zh: 直接持有
+backtestTipsLabel:
+  en: Backtest tips for beginners (opens the user guide)
+  zh: 回測新手提示（點擊開啟使用說明）
+backtestTips:
+  en: "1. Set target weights in Allocation & Rebalance first.\n2. Pick 3–5+ years, ideally including a crash, and select Run backtest.\n3. Watch annualized return and max drawdown: could you hold through that fall?\n4. Change one setting at a time and run again to compare.\n5. At the bottom, see whether your actual trades beat VT or 0050.\nClick for the full guide."
+  zh: "1. 先到「配置與再平衡」設定目標配置。\n2. 期間選 3～5 年以上，最好包含大跌，按「開始回測」。\n3. 看年化報酬率與最大回撤：跌這麼多你撐得住嗎？\n4. 一次只改一個設定再跑，比較差異。\n5. 最下面看你的實際買賣有沒有贏過 VT 或 0050。\n點擊看完整說明。"
 backtestTitle:
   en: Backtest vs. Benchmark
   zh: 回測：改買基準

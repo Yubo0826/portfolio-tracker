@@ -330,6 +330,33 @@ pages:
       zh: 回測使用的是目標配置而非實際持股，請先完成目標配置設定。
     sections:
       - title:
+          en: New to backtesting?
+          zh: 新手入門
+        text:
+          en: "A backtest replays past prices to show how a plan would have done: how much it made, and how far it fell along the way."
+          zh: 回測是拿過去的真實股價重演一遍，看某個投資方法當時會賺多少、中途最多跌多深。
+        steps:
+          - en: Set target weights in Allocation & Rebalance first.
+            zh: 先到「配置與再平衡」設定目標配置。
+          - en: Pick at least 3–5 years, ideally including a crash (2020, 2022), keep quarterly rebalancing, and select Run backtest.
+            zh: 期間選 3～5 年以上，最好包含大跌（2020、2022），再平衡先用「每季」，按「開始回測」。
+          - en: Change one setting at a time (e.g. yearly rebalancing) and run again to compare.
+            zh: 一次只改一個設定（例如改成每年）再跑一次，比較差異。
+          - en: Scroll to the bottom to see whether your actual trades beat VT or 0050.
+            zh: 拉到最下面，看你的實際買賣有沒有贏過 VT 或 0050。
+      - title:
+          en: Reading the numbers
+          zh: 看懂指標
+        list:
+          - en: "Annualized return: average yearly gain. The easiest number to compare."
+            zh: 年化報酬率：平均每年賺幾 %，最好拿來互相比較。
+          - en: "Max drawdown: the worst peak-to-low fall. Ask yourself whether you'd sell at that point."
+            zh: 最大回撤：從高點跌到低點最多跌幾 %。問自己：跌這麼多會不會想賣？
+          - en: "Sharpe ratio: return per unit of risk; above 1 is decent. Volatility: how much it swings; lower is steadier."
+            zh: Sharpe Ratio：每承擔一份風險換到多少報酬，大於 1 算不錯；波動率：上下震盪程度，越低越穩。
+          - en: Past results don't predict the future. A backtest shows a strategy's character, not investment advice.
+            zh: 過去不代表未來。回測是看策略的個性，不構成投資建議。
+      - title:
           en: Run a backtest
           zh: 執行回測
         steps:

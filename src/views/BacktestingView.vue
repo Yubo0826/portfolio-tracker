@@ -1,6 +1,15 @@
 <template>
   <div class="set-page">
-    <p class="set-intro">{{ $t('viewResultsDesc') }}</p>
+    <p class="set-intro">
+      {{ $t('viewResultsDesc') }}
+      <!-- 新手提示：hover／focus 顯示精簡步驟，點了開完整使用說明 -->
+      <RouterLink
+        :to="{ name: 'user-guide', query: { page: 'backtesting' } }"
+        :aria-label="t('backtestTipsLabel')"
+        v-tooltip.bottom="{ value: t('backtestTips'), showDelay: 100, pt: { root: { style: 'max-width: 24rem' }, text: { style: 'white-space: pre-line' } } }"
+        class="ml-1 inline-flex align-middle text-amber-500 hover:text-amber-400"
+      ><i class="pi pi-lightbulb" aria-hidden="true" /></RouterLink>
+    </p>
 
     <!-- ============ 設定參數 ============ -->
     <section class="set-group">
@@ -35,6 +44,7 @@
               v-model="form.initialCapital"
               mode="currency"
               currency="USD"
+              currencyDisplay="code"
               locale="en-US"
               :min="1000"
               fluid
