@@ -350,6 +350,12 @@ pages:
             zh: 累積報酬率、年化報酬率、Sharpe Ratio、最大回撤、波動率與勝率。
           - en: A value chart over the whole period and a bar chart of yearly returns.
             zh: 整段期間的資產走勢圖，以及各年度報酬率長條圖。
+      - title:
+          en: Actual trades vs. benchmark
+          zh: 實際操作 vs 基準
+        text:
+          en: "The card at the top of the page needs no setup: it replays every buy and sell in the current portfolio as buying or selling VT, VOO, QQQ or 0050 on the same day for the same amount, and compares the value and TWR of both. See How numbers are calculated › Backtest vs. benchmark for the details."
+          zh: 頁面最上方的卡片不需要設定：把目前組合的每筆買賣改成同一天、同樣金額買賣 VT、VOO、QQQ 或 0050，比較兩邊的市值與時間加權報酬。計算細節見「數值計算方式 › 回測：改買基準」。
 
   portfolios:
     title:
