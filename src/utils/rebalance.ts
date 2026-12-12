@@ -183,12 +183,14 @@ export function rebalanceAllocate(params: RebalanceParams): RebalanceResult {
 
   // 2-1 比例分配
   if (cashPool > 0 && totalNeed > 0) {
+    // 用分配前的現金算預算；若用逐步遞減的 cashPool，排後面的資產只分到剩餘的一部分
+    const pool = cashPool
     for (const a of positiveAssets) {
       if (cashPool <= 0) break
-      
+
       const need = a.targetValue - a.currentValue
       const weight = need / totalNeed
-      const buyBudget = Math.min(cashPool * weight, need)
+      const buyBudget = Math.min(pool * weight, need)
       const sharesToBuy = Math.floor(buyBudget / a.currentPrice)
       
       if (sharesToBuy > 0) {
