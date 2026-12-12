@@ -62,12 +62,10 @@
               {{ slotProps.data.enable_email_alert ? $t('enabled') : $t('disabled') }}
             </template>
           </Column>
-          <Column v-if="!auth.isDemo" field="" bodyClass="row-actions">
+          <Column v-if="!auth.isDemo" field="" headerStyle="width: 4rem" bodyClass="row-actions">
               <template #body="slotProps">
-                  <Button icon="pi pi-pencil" :aria-label="$t('updatePortfolio')" v-tooltip.bottom="{ value: $t('updatePortfolio'), showDelay: 500 }" class="p-button-rounded p-button-text" severity="secondary" @click="updateSelectedPortfolios(slotProps.data.id)" />
-                  <Button icon="pi pi-copy" :aria-label="$t('duplicatePortfolio')" v-tooltip.bottom="{ value: $t('duplicatePortfolio'), showDelay: 500 }" class="p-button-rounded p-button-text" severity="secondary" @click="duplicatePortfolio(slotProps.data.id)" />
-                  <Button icon="pi pi-trash" :aria-label="$t('delete')" v-tooltip.bottom="{ value: $t('delete'), showDelay: 500 }" class="p-button-rounded p-button-text" severity="secondary" @click="showDeleteConfirm(slotProps.data.id)" />
-              </template>  
+                  <Button icon="pi pi-ellipsis-v" :aria-label="$t('action')" aria-haspopup="true" aria-controls="portfolio-row-menu" text rounded severity="secondary" @click="openRowMenu($event, slotProps.data.id)" />
+              </template>
           </Column>
 
           <template #empty>
@@ -79,6 +77,8 @@
 
       </DataTable>
       </div>
+
+      <Menu id="portfolio-row-menu" ref="rowMenu" :model="rowMenuItems" popup />
 
       <Dialog v-model:visible="deleteVisible" modal :header="$t('warn')" :style="{ width: '28rem' }" :breakpoints="{ '640px': '92vw' }">
         <div class="flex flex-col gap-3">
@@ -114,6 +114,7 @@ import { useAuthStore } from '@/stores/auth'
 
 import PortfolioFormDialog from '@/components/PortfolioFormDialog.vue'
 import ImportDataDialog from '@/components/ImportDataDialog.vue'
+import Menu from 'primevue/menu'
 
 const portfolioStore = usePortfolioStore()
 const auth = useAuthStore()
@@ -179,6 +180,20 @@ onMounted(() => {
   getPortfolios()
 })
 
+
+// 列操作：整張表共用一個 popup Menu，開啟時記下是哪一列
+const rowMenu = ref()
+const rowMenuId = ref(null)
+const rowMenuItems = computed(() => [
+  { label: t('updatePortfolio'), icon: 'pi pi-pencil', command: () => updateSelectedPortfolios(rowMenuId.value) },
+  { label: t('duplicatePortfolio'), icon: 'pi pi-copy', command: () => duplicatePortfolio(rowMenuId.value) },
+  { separator: true },
+  { label: t('delete'), icon: 'pi pi-trash', command: () => showDeleteConfirm(rowMenuId.value) },
+])
+const openRowMenu = (event, id) => {
+  rowMenuId.value = id
+  rowMenu.value.toggle(event)
+}
 
 const updateSelectedPortfolios = (id) => {
   const p = portfolioStore.portfolios.find(p => p.id === id)
