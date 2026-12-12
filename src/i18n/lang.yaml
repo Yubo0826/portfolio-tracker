@@ -806,9 +806,6 @@ customAssetTag:
 quickPick:
   en: Quick pick from your holdings
   zh: 從現有持股快速選擇
-allNamedInAllocation:
-  en: All holdings are already in the allocation
-  zh: 所有持股皆已加入配置
 allocEmpty:
   en: No assets yet — add one below to get started
   zh: 尚未加入任何標的，從下方新增開始
@@ -1247,9 +1244,6 @@ allocTargetsGroup:
 allocSearchLabel:
   en: Search symbol
   zh: 搜尋代號
-allocSearchHint:
-  en: Search any symbol, including ones you don't hold yet.
-  zh: 可搜尋任何代號，包含尚未持有的自訂標的。
 rebalanceTable:
   en: Rebalance Table
   zh: 再平衡表

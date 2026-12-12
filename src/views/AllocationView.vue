@@ -1,7 +1,26 @@
 <template>
   <div class="set-page">
     <!-- 頁面標題由 App.vue 統一渲染，這裡只放說明與總和 -->
-    <p class="set-intro">{{ $t('setTargetsSubtitle') }}</p>
+    <!-- 說明文字與儲存／取消同一列，按鈕對齊內容右緣 -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="set-intro">{{ $t('setTargetsSubtitle') }}</p>
+      <div v-if="!auth.isDemo" class="flex items-center gap-2">
+        <Button
+          :label="$t('cancel')"
+          severity="secondary"
+          outlined
+          size="small"
+          :disabled="saveButtonDisabled"
+          @click="resetAllocation"
+        />
+        <Button
+          :label="$t('save')"
+          size="small"
+          :disabled="saveButtonDisabled"
+          @click="saveAllocation"
+        />
+      </div>
+    </div>
 
     <!-- 寬螢幕左右兩欄：左＝目標比例＋預覽，右＝新增追蹤資產；窄螢幕依序堆疊 -->
     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -111,12 +130,12 @@
                 @update="addFromSearch"
               />
             </div>
-            <p class="set-help">{{ $t('allocSearchHint') }}</p>
           </div>
 
-          <div class="set-row">
+          <!-- 持股都已加入配置時整列隱藏 -->
+          <div v-if="candidates.length" class="set-row">
             <div class="set-label">{{ $t('quickPick') }}</div>
-            <div v-if="candidates.length" class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2">
               <button
                 v-for="(c, i) in candidates"
                 :key="c.symbol"
@@ -130,31 +149,11 @@
                 <i class="pi pi-plus" style="font-size: 0.62rem; color: var(--p-text-muted-color)" />
               </button>
             </div>
-            <p v-else class="set-help">{{ $t('allNamedInAllocation') }}</p>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- 儲存／取消放在頁面標題列右側（App.vue 的 #page-title-aside） -->
-    <Teleport v-if="!auth.isDemo" defer to="#page-title-aside">
-      <div class="flex items-center gap-2">
-        <Button
-          :label="$t('cancel')"
-          severity="secondary"
-          outlined
-          size="small"
-          :disabled="saveButtonDisabled"
-          @click="resetAllocation"
-        />
-        <Button
-          :label="$t('save')"
-          size="small"
-          :disabled="saveButtonDisabled"
-          @click="saveAllocation"
-        />
-      </div>
-    </Teleport>
   </div>
 </template>
 
