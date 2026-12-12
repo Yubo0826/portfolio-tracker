@@ -10,6 +10,7 @@ import {
   filterByPeriod,
   yAxisBounds,
   periodStats,
+  benchmarkInsights,
   portfolioInsights,
   currentLots,
   type Trade,
@@ -265,5 +266,28 @@ describe('twrIndex', () => {
     const idx = twrIndex([{ x: 1, y: 100 }, { x: 2, y: 50, flow: -50 }, { x: 3, y: 55 }])
     expect(idx.map(p => p.y)).toEqual([1, 1, 1.1])
     expect(periodStats(idx)?.maxDrawdown).toBe(0)
+  })
+})
+
+describe('benchmarkInsights', () => {
+  it('比較期末市值、TWR、逐年勝負與回撤', () => {
+    // 2024：組合 100 → 120（+20%），基準 100 → 110（+10%）；2025：組合 120 → 108（-10%），基準 110 → 121（+10%）
+    const r = benchmarkInsights([
+      { date: '2024-01-02', value: 100, benchmark: 100, flow: 100 },
+      { date: '2024-12-31', value: 120, benchmark: 110, flow: 0 },
+      { date: '2025-12-31', value: 108, benchmark: 121, flow: 0 },
+    ])
+    expect(r).toEqual([
+      { key: 'benchBehind', params: { amount: 13 } },
+      { key: 'benchTwr', params: { mine: 8, bench: 21, gap: 13 } },
+      { key: 'benchYears', params: { won: 1, total: 2 } },
+      { key: 'benchBestYear', params: { year: '2024', gap: 10 } },
+      { key: 'benchWorstYear', params: { year: '2025', gap: 20 } },
+      { key: 'benchDrawdown', params: { mine: 10, bench: 0 } },
+    ])
+  })
+
+  it('資料不足回空陣列', () => {
+    expect(benchmarkInsights([{ date: '2024-01-02', value: 100, benchmark: 100, flow: 100 }])).toEqual([])
   })
 })

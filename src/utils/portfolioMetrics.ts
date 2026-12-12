@@ -242,6 +242,52 @@ export function periodStats<X>(points: { x: X; y: number }[]): PeriodStats<X> | 
   return { high, low, maxDrawdown, fromHigh: high.y ? (last - high.y) / high.y * 100 : 0 }
 }
 
+export interface BenchmarkPoint { date: string; value: number; benchmark: number; flow: number }
+export interface BenchmarkInsight {
+  key: 'benchAhead' | 'benchBehind' | 'benchTwr' | 'benchYears' | 'benchBestYear' | 'benchWorstYear' | 'benchDrawdown'
+  params: Record<string, string | number>
+}
+
+/**
+ * 實際買賣 vs 基準的規則型洞察（不呼叫 AI）。points 是後端 holdings-chart?benchmark= 的每日資料。
+ * 百分比都是時間加權報酬；逐年比較只算「兩邊在該年都有報酬可算」的年份（第一年從第一筆交易起算）。
+ */
+export function benchmarkInsights(points: BenchmarkPoint[]): BenchmarkInsight[] {
+  if (points.length < 2) return []
+  const twr = (pts: BenchmarkPoint[], side: 'value' | 'benchmark') => twrChange(pts.map(p => ({ y: p[side], flow: p.flow }))).pct
+  const round1 = (v: number) => Math.round(v * 10) / 10
+  const last = points[points.length - 1]
+  const diff = last.value - last.benchmark
+  const insights: BenchmarkInsight[] = [
+    { key: diff >= 0 ? 'benchAhead' : 'benchBehind', params: { amount: Math.abs(diff) } },
+  ]
+
+  const mine = twr(points, 'value'), bench = twr(points, 'benchmark')
+  if (mine != null && bench != null) insights.push({ key: 'benchTwr', params: { mine, bench, gap: Math.abs(round1(mine - bench)) } })
+
+  // 逐年：該年的資料前面接上前一年最後一點當基期（twrChange 不看第一點的 flow）
+  const years: { year: string; gap: number }[] = []
+  for (const year of [...new Set(points.map(p => p.date.slice(0, 4)))]) {
+    const start = points.findIndex(p => p.date.startsWith(year))
+    const count = points.filter(p => p.date.startsWith(year)).length // 已依日期排序，同年份連續
+    const slice = points.slice(Math.max(0, start - 1), start + count)
+    const m = twr(slice, 'value'), b = twr(slice, 'benchmark')
+    if (m != null && b != null) years.push({ year, gap: round1(m - b) })
+  }
+  if (years.length > 1) {
+    insights.push({ key: 'benchYears', params: { won: years.filter(y => y.gap >= 0).length, total: years.length } })
+    const best = years.reduce((a, b) => (b.gap > a.gap ? b : a))
+    const worst = years.reduce((a, b) => (b.gap < a.gap ? b : a))
+    if (best.gap > 0) insights.push({ key: 'benchBestYear', params: best })
+    if (worst.gap < 0) insights.push({ key: 'benchWorstYear', params: { year: worst.year, gap: -worst.gap } })
+  }
+
+  const dd = (side: 'value' | 'benchmark') => round1(periodStats(twrIndex(points.map(p => ({ x: p.date, y: p[side], flow: p.flow }))))!.maxDrawdown)
+  insights.push({ key: 'benchDrawdown', params: { mine: dd('value'), bench: dd('benchmark') } })
+
+  return insights
+}
+
 export interface InsightHolding {
   symbol: string
   assetType?: string

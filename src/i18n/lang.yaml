@@ -1856,6 +1856,27 @@ insights:
   noTargets:
     en: No target allocation set yet. Set one to track drift and get rebalancing suggestions.
     zh: 尚未設定目標配置，設定後即可追蹤偏離程度並取得再平衡建議。
+  benchAhead:
+    en: "With the same buys and sells, putting the money in {symbol} instead would be worth {amount} less today. Your picks are ahead."
+    zh: "同樣的買賣改買 {symbol}，現在會少 {amount}，你的選股目前領先。"
+  benchBehind:
+    en: "With the same buys and sells, putting the money in {symbol} instead would be worth {amount} more today."
+    zh: "同樣的買賣改買 {symbol}，現在會多 {amount}。"
+  benchTwr:
+    en: "Time-weighted return: yours {mine}% vs {symbol} {bench}%, a gap of {gap} percentage points."
+    zh: "時間加權報酬：你 {mine}%，{symbol} {bench}%，相差 {gap} 個百分點。"
+  benchYears:
+    en: "You beat {symbol} in {won} of {total} calendar years."
+    zh: "{total} 個年度中有 {won} 年跑贏 {symbol}。"
+  benchBestYear:
+    en: "Best year against {symbol}: {year}, ahead by {gap} percentage points."
+    zh: "最領先 {symbol} 的是 {year} 年，多 {gap} 個百分點。"
+  benchWorstYear:
+    en: "Worst year against {symbol}: {year}, behind by {gap} percentage points."
+    zh: "最落後 {symbol} 的是 {year} 年，少 {gap} 個百分點。"
+  benchDrawdown:
+    en: "Max drawdown: yours {mine}% vs {symbol} {bench}%."
+    zh: "最大回撤：你 {mine}%，{symbol} {bench}%。"
   assetType:
     stock:
       en: stocks

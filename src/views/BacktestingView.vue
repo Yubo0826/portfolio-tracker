@@ -2,52 +2,6 @@
   <div class="set-page">
     <p class="set-intro">{{ $t('viewResultsDesc') }}</p>
 
-    <!-- ============ 實際操作 vs 基準：同樣的買賣日期與金額改買基準 ETF ============ -->
-    <section class="set-group" :aria-label="t('backtestTitle')">
-      <div class="set-group__head">
-        <span>{{ t('backtestTitle') }}</span>
-        <div class="range-tabs" role="group" :aria-label="t('backtestBenchmark')">
-          <button
-            v-for="b in BENCHMARKS"
-            :key="b"
-            type="button"
-            class="range-tabs__btn"
-            :class="{ 'is-active': benchmark === b }"
-            :aria-pressed="benchmark === b"
-            @click="benchmark = b"
-          >{{ b }}</button>
-        </div>
-      </div>
-      <div class="set-group__body">
-        <div class="set-row">
-          <Skeleton v-if="benchLoading" height="360px" />
-          <p v-else-if="benchError" class="text-xs text-red-600 dark:text-red-300">{{ t('holdingsGrowthLoadFailed') }}</p>
-          <template v-else-if="benchStats">
-            <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-              <div>
-                <dt class="text-xs text-muted-color">{{ t('backtestMine') }}</dt>
-                <dd class="font-medium tabular-nums">{{ formatAmountWithCode(benchStats.mine, { currency: displayCurrency }) }}</dd>
-                <dd class="text-xs tabular-nums" :class="changeClass(benchStats.mineTwr)">{{ t('backtestTwr') }} {{ formatPct(benchStats.mineTwr) }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted-color">{{ t('backtestIfBought', { symbol: benchmark }) }}</dt>
-                <dd class="font-medium tabular-nums">{{ formatAmountWithCode(benchStats.bench, { currency: displayCurrency }) }}</dd>
-                <dd class="text-xs tabular-nums" :class="changeClass(benchStats.benchTwr)">{{ t('backtestTwr') }} {{ formatPct(benchStats.benchTwr) }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted-color">{{ t('backtestDiff') }}</dt>
-                <dd class="font-medium tabular-nums" :class="changeClass(benchStats.diff)">{{ benchStats.diff >= 0 ? '+' : '' }}{{ formatAmountWithCode(benchStats.diff, { currency: displayCurrency }) }}</dd>
-                <dd class="text-xs text-muted-color">{{ t(benchStats.diff >= 0 ? 'backtestAhead' : 'backtestBehind', { symbol: benchmark }) }}</dd>
-              </div>
-            </dl>
-            <highcharts :options="benchChartOptions" style="width: 100%; height: 300px;" class="mt-3" />
-            <p class="set-help" style="margin: 0.25rem 0 0">{{ t('backtestHint') }}</p>
-          </template>
-          <NoData v-else />
-        </div>
-      </div>
-    </section>
-
     <!-- ============ 設定參數 ============ -->
     <section class="set-group">
       <div class="set-group__head">{{ $t('setParams') }}</div>
@@ -146,6 +100,58 @@
         </div>
       </div>
     </section>
+
+    <!-- ============ 實際操作 vs 基準：同樣的買賣日期與金額改買基準 ETF ============ -->
+    <section v-if="benchRan" class="set-group" :aria-label="t('backtestTitle')">
+      <div class="set-group__head">
+        <span>{{ t('backtestTitle') }}</span>
+        <div class="range-tabs" role="group" :aria-label="t('backtestBenchmark')">
+          <button
+            v-for="b in BENCHMARKS"
+            :key="b"
+            type="button"
+            class="range-tabs__btn"
+            :class="{ 'is-active': benchmark === b }"
+            :aria-pressed="benchmark === b"
+            @click="benchmark = b"
+          >{{ b }}</button>
+        </div>
+      </div>
+      <div class="set-group__body">
+        <div class="set-row">
+          <Skeleton v-if="benchLoading" height="360px" />
+          <p v-else-if="benchError" class="text-xs text-red-600 dark:text-red-300">{{ t('holdingsGrowthLoadFailed') }}</p>
+          <template v-else-if="benchStats">
+            <ul class="mb-4 space-y-1.5 text-sm" :aria-label="t('insights.title')">
+              <li v-for="item in benchInsightItems" :key="item.key" class="flex gap-2">
+                <i class="pi pi-lightbulb mt-0.5 text-xs text-muted-color" aria-hidden="true" />
+                <span>{{ item.text }}</span>
+              </li>
+            </ul>
+            <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+              <div>
+                <dt class="text-xs text-muted-color">{{ t('backtestMine') }}</dt>
+                <dd class="font-medium tabular-nums">{{ formatAmountWithCode(benchStats.mine, { currency: displayCurrency }) }}</dd>
+                <dd class="text-xs tabular-nums" :class="changeClass(benchStats.mineTwr)">{{ t('backtestTwr') }} {{ formatPct(benchStats.mineTwr) }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted-color">{{ t('backtestIfBought', { symbol: benchmark }) }}</dt>
+                <dd class="font-medium tabular-nums">{{ formatAmountWithCode(benchStats.bench, { currency: displayCurrency }) }}</dd>
+                <dd class="text-xs tabular-nums" :class="changeClass(benchStats.benchTwr)">{{ t('backtestTwr') }} {{ formatPct(benchStats.benchTwr) }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted-color">{{ t('backtestDiff') }}</dt>
+                <dd class="font-medium tabular-nums" :class="changeClass(benchStats.diff)">{{ benchStats.diff >= 0 ? '+' : '' }}{{ formatAmountWithCode(benchStats.diff, { currency: displayCurrency }) }}</dd>
+                <dd class="text-xs text-muted-color">{{ t(benchStats.diff >= 0 ? 'backtestAhead' : 'backtestBehind', { symbol: benchmark }) }}</dd>
+              </div>
+            </dl>
+            <highcharts :options="benchChartOptions" style="width: 100%; height: 300px;" class="mt-3" />
+            <p class="set-help" style="margin: 0.25rem 0 0">{{ t('backtestHint') }}</p>
+          </template>
+          <NoData v-else />
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -154,7 +160,7 @@
 import { computed, ref, watch } from "vue";
 import * as toast from '@/composables/toast'
 import api from "@/utils/api";
-import { toIsoDate, twrChange } from "@/utils/portfolioMetrics";
+import { toIsoDate, twrChange, benchmarkInsights } from "@/utils/portfolioMetrics";
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { useAuthStore } from "@/stores/auth";
@@ -183,7 +189,14 @@ const benchLoading = ref(false)
 const benchError = ref(false)
 let benchRequestId = 0
 
-watch([() => portfolioStore.currentPortfolio?.id, displayCurrency, benchmark, () => transactionsStore.list], async ([pid]) => {
+// 按下「開始回測」後才載入（benchRan），之後換基準、顯示幣別或交易異動就重抓；換投組回到未執行
+const benchRan = ref(false)
+watch(() => portfolioStore.currentPortfolio?.id, () => { benchRan.value = false; benchPoints.value = [] })
+watch([displayCurrency, benchmark, () => transactionsStore.list], () => { if (benchRan.value) loadBench() })
+
+async function loadBench() {
+  benchRan.value = true
+  const pid = portfolioStore.currentPortfolio?.id
   const id = ++benchRequestId
   benchError.value = false
   if (!pid) return (benchPoints.value = [])
@@ -204,7 +217,7 @@ watch([() => portfolioStore.currentPortfolio?.id, displayCurrency, benchmark, ()
   } finally {
     if (id === benchRequestId) benchLoading.value = false
   }
-}, { immediate: true })
+}
 
 const benchStats = computed(() => {
   const pts = benchPoints.value
@@ -218,6 +231,16 @@ const benchStats = computed(() => {
     benchTwr: twrChange(pts.map(p => ({ y: p.benchmark, flow: p.flow }))).pct,
   }
 })
+
+// 洞察文字：金額用顯示幣別格式化，其餘參數原樣帶入
+const benchInsightItems = computed(() => benchmarkInsights(benchPoints.value).map(({ key, params }) => ({
+  key,
+  text: t(`insights.${key}`, {
+    ...params,
+    symbol: benchmark.value,
+    ...(params.amount != null && { amount: formatAmountWithCode(params.amount, { currency: displayCurrency.value }) }),
+  }),
+})))
 
 const changeClass = v => (v == null ? '' : v >= 0 ? 'text-up' : 'text-down')
 const formatPct = v => (v == null ? '--' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`)
@@ -539,6 +562,7 @@ function calculateAnnualReturns(portfolioValues, dates) {
 async function runBacktest() {
   if (!auth.user?.uid || !portfolioStore.currentPortfolio?.id) return;
   isLoading.value = true;
+  loadBench(); // 實際買賣 vs 基準：與目標配置回測平行載入，失敗各自顯示
   try {
     // 取得價格(adjClose)資料
     const prices = await api.get(

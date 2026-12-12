@@ -354,8 +354,8 @@ pages:
           en: Actual trades vs. benchmark
           zh: 實際操作 vs 基準
         text:
-          en: "The card at the top of the page needs no setup: it replays every buy and sell in the current portfolio as buying or selling VT, VOO, QQQ or 0050 on the same day for the same amount, and compares the value and TWR of both. See How numbers are calculated › Backtest vs. benchmark for the details."
-          zh: 頁面最上方的卡片不需要設定：把目前組合的每筆買賣改成同一天、同樣金額買賣 VT、VOO、QQQ 或 0050，比較兩邊的市值與時間加權報酬。計算細節見「數值計算方式 › 回測：改買基準」。
+          en: "After you select Run backtest, a card at the bottom replays every buy and sell in the current portfolio as buying or selling VT, VOO, QQQ or 0050 on the same day for the same amount, using the full trade history (not the dates above). It lists insights first: how much more or less you'd have, the TWR gap, how many years you beat the benchmark, your best and worst years, and both max drawdowns. See How numbers are calculated › Backtest vs. benchmark for the details."
+          zh: 按下「開始回測」後，最下方會出現一張卡，把目前組合的每筆買賣改成同一天、同樣金額買賣 VT、VOO、QQQ 或 0050，用的是完整交易歷史（不受上方日期影響）。卡片先列出洞察：現在會多或少多少錢、時間加權報酬差距、幾個年度跑贏基準、最領先與最落後的年份、兩邊的最大回撤。計算細節見「數值計算方式 › 回測：改買基準」。
 
   portfolios:
     title:
