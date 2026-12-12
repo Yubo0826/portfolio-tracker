@@ -34,7 +34,7 @@
           />
 
       <div class="card-table">
-      <DataTable :value="rows" :loading="isLoading" dataKey="id" tableStyle="min-width: 60rem" rowHover>
+      <DataTable :value="rows" :loading="isLoading" dataKey="id" tableStyle="min-width: 60rem" rowHover scrollable>
           <Column field="name" :header="$t('name')"></Column>
           <Column field="description" :header="$t('description')"></Column>
           <Column headerClass="num-col" bodyClass="num-col" field="holdingsCount" sortable :header="$t('holdingsCount')"></Column>
@@ -62,7 +62,7 @@
               {{ slotProps.data.enable_email_alert ? $t('enabled') : $t('disabled') }}
             </template>
           </Column>
-          <Column v-if="!auth.isDemo" field="" headerStyle="width: 4rem" bodyClass="row-actions">
+          <Column v-if="!auth.isDemo" field="" headerStyle="width: 4rem" frozen alignFrozen="right">
               <template #body="slotProps">
                   <Button icon="pi pi-ellipsis-v" :aria-label="$t('action')" aria-haspopup="true" aria-controls="portfolio-row-menu" text rounded severity="secondary" @click="openRowMenu($event, slotProps.data.id)" />
               </template>
