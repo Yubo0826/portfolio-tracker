@@ -16,11 +16,7 @@ export function buildSidebarSections(t) {
           label: t('assetDetails'),
           to: '/portfolio/holdings',
           icon: 'pi pi-list',
-          activePaths: [
-            '/portfolio/holdings',
-            '/portfolio/transactions',
-            '/portfolio/dividends',
-          ],
+          activePaths: ['/portfolio'],
         },
       ],
     },
@@ -57,13 +53,6 @@ export function buildSidebarSections(t) {
           to: '/watchlist',
           icon: 'pi pi-star',
           activePaths: ['/watchlist'],
-        },
-        {
-          key: 'fx-exchanges',
-          label: t('fxExchanges'),
-          to: '/fx-exchanges',
-          icon: 'pi pi-arrow-right-arrow-left',
-          activePaths: ['/fx-exchanges'],
         },
         {
           key: 'portfolios',

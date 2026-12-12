@@ -84,15 +84,11 @@ import { SECTOR_META, sectorBreakdown, companyBreakdown } from '@/utils/sectors'
 import { periodRange } from '@/utils/portfolioMetrics'
 import { useTheme } from '@/composables/useTheme.js'
 import { useHoldingsStore } from '@/stores/holdings'
-import { usePortfolioStore } from '@/stores/portfolio'
 
 const { t } = useI18n()
 const { isDark, chartPalette } = useTheme()
 const store = useHoldingsStore()
-const portfolioStore = usePortfolioStore()
-
-// 直接開這個分頁時持股分頁沒掛載過，這裡自己載；切換投組也要重載
-watch(() => portfolioStore.currentPortfolio?.id, () => store.fetchHoldings(), { immediate: !store.list.length })
+// 放在儀表板，持股由儀表板載入（含切換投組）
 
 // 依市值大到小；symbol 清單變了才重抓。key 用字母排序：匯率載入後市值排名會變，不該因此重打 API
 const holdingsByValue = computed(() => [...store.list].sort((a, b) => b.currentValue - a.currentValue))

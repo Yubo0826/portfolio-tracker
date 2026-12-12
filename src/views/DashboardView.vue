@@ -393,6 +393,9 @@
         </Card>
       </div>
 
+      <!-- 組合分析：產業分布、持股走勢比較、公司持有排行（看全部持股，不跟上方篩選標籤） -->
+      <PortfolioAnalysis v-if="holdingsStore.list.length" />
+
       <!-- Holdings Table -->
       <Card class="app-panel dashboard-table-panel mb-8 p-4">
       <template #content>
@@ -496,6 +499,7 @@ import { useTransactionsStore } from '@/stores/transactions';
 import { useHoldingsStore } from '@/stores/holdings'
 import NoData from '@/components/NoData.vue'
 import MarketStrip from '@/components/MarketStrip.vue'
+import PortfolioAnalysis from '@/components/PortfolioAnalysis.vue'
 import TransactionDialog from '@/components/TransactionDialog.vue'
 import ImportDataDialog from '@/components/ImportDataDialog.vue'
 

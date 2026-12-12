@@ -154,8 +154,8 @@ pages:
       zh: 資產明細
     to: /portfolio/holdings
     intro:
-      en: Asset Details has three tabs, Holdings, Transactions and Dividends, for reviewing and editing the current portfolio's records.
-      zh: 資產明細分為「持有資產」、「交易」、「配息」三個分頁，用來檢視與管理目前投資組合的紀錄。
+      en: Asset Details has four tabs, Holdings, Transactions, Dividends and FX Exchanges, for reviewing and editing your records. FX exchanges belong to your account and are shared by all portfolios.
+      zh: 資產明細分為「持有資產」、「交易」、「配息」、「換匯紀錄」四個分頁，用來檢視與管理紀錄。換匯紀錄屬於帳號，不分投資組合。
     sections:
       - title:
           en: Holdings

@@ -29,9 +29,10 @@ const router = createRouter({
     // 舊網址導到 PortfolioView 的對應分頁，保留書籤可用
     { path: '/:tab(holdings|transactions|dividends)', redirect: (to) => `/portfolio/${to.params.tab}` },
 
+    { path: '/portfolio/analysis', redirect: '/dashboard' }, // 組合分析已併進儀表板
     // 用路由參數承載分頁值，只允許這四種
     {
-      path: '/portfolio/:tab(holdings|transactions|dividends|analysis)',
+      path: '/portfolio/:tab(holdings|transactions|dividends|fx)',
       name: 'portfolio',
       component: () => import('../views/PortfolioView.vue'),
     },
@@ -55,11 +56,7 @@ const router = createRouter({
       name: 'watchlist',
       component: () => import('../views/WatchlistView.vue'),
     },
-    {
-      path: '/fx-exchanges',
-      name: 'fx-exchanges',
-      component: () => import('../views/FxExchangesView.vue'),
-    },
+    { path: '/fx-exchanges', redirect: '/portfolio/fx' }, // 換匯已併進資產明細
     {
       path: '/asset/:symbol',
       name: 'asset',

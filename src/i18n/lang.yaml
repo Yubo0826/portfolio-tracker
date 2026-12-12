@@ -717,9 +717,6 @@ sectorOther:
   zh: 其他／未分類
 
 # 資產明細「組合分析」分頁
-portfolioAnalysis:
-  en: Analysis
-  zh: 組合分析
 portfolioSectorTitle:
   en: Sector Breakdown
   zh: 產業分布
