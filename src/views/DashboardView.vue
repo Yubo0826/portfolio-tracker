@@ -112,12 +112,12 @@
               <p class="dashboard-kicker">{{ $t('unrealizedProfit') }}</p>
               <!-- 損益金額與未實現報酬率同一列，報酬率靠右 -->
               <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <div v-if="totalProfit" class="inline-flex items-baseline text-[1.75rem] font-normal tracking-tight tabular-nums" :class="profitColor(totalProfit)">
+                <div v-if="totalProfit" class="inline-flex items-baseline text-[1.75rem] leading-tight font-normal tracking-tight tabular-nums" :class="profitColor(totalProfit)">
                   <span>{{ totalProfit > 0 ? '+' : '' }}{{ splitAmountForEmphasis(totalProfit).main }}</span>
                   <span>{{ splitAmountForEmphasis(totalProfit).fraction }}</span>
                   <span class="ml-1.5 text-[0.4em] font-normal tracking-normal text-muted-color">{{ splitAmountForEmphasis(totalProfit).code }}</span>
                 </div>
-                <div v-else class="text-[1.75rem] font-normal tracking-tight tabular-nums">--</div>
+                <div v-else class="text-[1.75rem] leading-tight font-normal tracking-tight tabular-nums">--</div>
                 <span
                   v-if="holdingsStore.list.length"
                   class="asset-growth-pill asset-growth-pill--sm"
@@ -144,12 +144,12 @@
                 {{ $t('realizedProfit') }}
                 <i class="pi pi-info-circle text-[0.7rem] normal-case tracking-normal" v-tooltip.bottom="$t('realizedProfitHint')" />
               </p>
-              <div v-if="realizedProfit" class="mt-2 inline-flex items-baseline text-[1.75rem] font-normal tracking-tight tabular-nums" :class="profitColor(realizedProfit)">
+              <div v-if="realizedProfit" class="mt-2 inline-flex items-baseline text-[1.75rem] leading-tight font-normal tracking-tight tabular-nums" :class="profitColor(realizedProfit)">
                 <span>{{ realizedProfit > 0 ? '+' : '' }}{{ splitAmountForEmphasis(realizedProfit).main }}</span>
                 <span>{{ splitAmountForEmphasis(realizedProfit).fraction }}</span>
                 <span class="ml-1.5 text-[0.4em] font-normal tracking-normal text-muted-color">{{ splitAmountForEmphasis(realizedProfit).code }}</span>
               </div>
-              <div v-else class="mt-2 text-[1.75rem] font-normal tracking-tight tabular-nums">--</div>
+              <div v-else class="mt-2 text-[1.75rem] leading-tight font-normal tracking-tight tabular-nums">--</div>
 
               <dl class="dashboard-metric-rows">
                 <div v-for="row in realizedRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
@@ -164,10 +164,10 @@
                 <i class="pi pi-info-circle text-[0.7rem] normal-case tracking-normal" v-tooltip.bottom="$t('xirrHint')" />
               </p>
               <div v-if="irr !== null" class="mt-2 flex items-baseline gap-2">
-                <span class="text-[1.75rem] font-normal tracking-tight tabular-nums">{{ irr.toFixed(2) }}%</span>
+                <span class="text-[1.75rem] leading-tight font-normal tracking-tight tabular-nums">{{ irr.toFixed(2) }}%</span>
                 <span class="dashboard-footnote">{{ $t('annualizedReturn') }}</span>
               </div>
-              <div v-else class="mt-2 text-[1.75rem] font-normal tracking-tight tabular-nums text-muted-color">--</div>
+              <div v-else class="mt-2 text-[1.75rem] leading-tight font-normal tracking-tight tabular-nums text-muted-color">--</div>
 
               <dl class="dashboard-metric-rows">
                 <div v-for="row in irrRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
@@ -1191,9 +1191,14 @@ watch([displayCurrency, selectedSymbols], () => {
   flex-direction: column;
 }
 
+/* 右欄三卡的總高決定整列高度（左欄走勢圖會被撐到同高），收緊內距讓區間統計留在首屏 */
+.dashboard-metric-card :deep(.p-card-body) {
+  padding: 1rem 1.25rem;
+}
+
 .dashboard-metric-rows {
   margin-top: auto;
-  padding-top: 0.9rem;
+  padding-top: 0.6rem;
   font-size: 0.8125rem;
 }
 
@@ -1201,7 +1206,7 @@ watch([displayCurrency, selectedSymbols], () => {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.3rem 0; /* 不畫分隔線，靠行距區分 */
+  padding: 0.2rem 0; /* 不畫分隔線，靠行距區分 */
 }
 
 .dashboard-metric-rows dt {
