@@ -28,8 +28,8 @@ const doc = {
     en: 'StockBar is a portfolio tracker built and maintained by an individual developer. Just enter your trades and it works out your holdings, cost, returns, allocation and dividends for you. No ads, no tracking, and your data is never sold.',
   },
   origin: {
-    zh: '此網站來源於某一朋友 Elvis Wu 的需求，一步步東加西加，做成現今的模樣 🌱',
-    en: 'StockBar started from the needs of a friend, Elvis Wu, and, adding a bit here and a bit there, grew into what it is today 🌱',
+    zh: '此網站來源於某位E朋友的需求，一步步東加西加，做成現今的模樣 🌱',
+    en: 'StockBar started from the needs of a friend, E, and, adding a bit here and a bit there, grew into what it is today 🌱',
   },
   moreTitle: { zh: '更多資訊與聯絡', en: 'More and contact' },
 }
