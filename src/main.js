@@ -57,18 +57,9 @@ import MultiSelect from 'primevue/multiselect'
 
 // Chart Library
 // 'highcharts/highstock' 是獨立打包的完整實例，無法和其他 modules/* 共用同一個 Highcharts 物件，
-// 所以改用基礎 'highcharts' 搭配 modules/stock、modules/treemap 個別掛載
+// 所以改用基礎 'highcharts'，modules/stock、modules/treemap 與技術指標只有個股頁用到，在 AssetProfileView 掛載
 import Highcharts from 'highcharts'
 import HighchartsVue from 'highcharts-vue'
-import 'highcharts/modules/stock'
-import 'highcharts/modules/treemap'
-// 資產頁 K 線圖的技術指標（indicators 為核心，含 SMA／EMA；stochastic 需在 slow-stochastic 之前）
-import 'highcharts/indicators/indicators'
-import 'highcharts/indicators/bollinger-bands'
-import 'highcharts/indicators/rsi'
-import 'highcharts/indicators/macd'
-import 'highcharts/indicators/stochastic'
-import 'highcharts/indicators/slow-stochastic'
 
 Highcharts.setOptions({
   // Highcharts 預設 Helvetica/Arial，改繼承頁面字體（Manrope + Noto Sans TC）

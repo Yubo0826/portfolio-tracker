@@ -68,7 +68,8 @@
           <RouterView />
         </main>
 
-        <div class="mx-auto w-full max-w-[1280px] px-4 pb-6 sm:px-6 lg:px-8 xl:px-10">
+        <!-- 路由還沒載入時內容是空的，頁尾先畫會停在畫面中間、再被內容推走（版面位移） -->
+        <div v-if="route.name" class="mx-auto w-full max-w-[1280px] px-4 pb-6 sm:px-6 lg:px-8 xl:px-10">
           <Footer />
         </div>
       </div>
@@ -199,11 +200,15 @@ onMounted(() => {
 watch(() => auth.user, async (newUser) => {
   if (newUser) {
     showLoading(t('loadingUserData'))
-    await getPortfolios()
-    await holdingsStore.fetchHoldings()
-    await transactionsStore.fetchTransactions()
     watchlistStore.fetchWatchlist() // 不阻塞載入畫面
-    hideLoading()
+    try {
+      await getPortfolios()
+      await transactionsStore.fetchTransactions() // 內含 holdings
+    } catch (error) {
+      console.error('Error fetching transactions:', error)
+    } finally {
+      hideLoading()
+    }
   }
 })
 
@@ -603,6 +608,7 @@ const menuItems = computed(() => {
 
 .app-shell__content {
   min-height: 0;
+  scrollbar-gutter: stable; /* 先留捲軸寬度，內容變長時置中的主欄才不會橫移 */
   margin: 0 16px 16px 0;
   border-radius: 16px;
 }

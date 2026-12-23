@@ -11,6 +11,8 @@
 
     <!-- Skeleton Loading State -->
     <div v-if="isLoading" class="space-y-6">
+      <!-- 持股篩選標籤列 -->
+      <Skeleton width="20rem" height="2rem" borderRadius="999px" />
       <!-- 大螢幕：走勢圖在左、三張損益小卡疊在右欄；小螢幕維持小卡在上 -->
       <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_19rem] gap-4">
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 lg:auto-rows-fr lg:order-2 gap-4">
@@ -234,7 +236,8 @@
                   </div>
                   <!-- 圖表絕對定位，不把自己的高度回饋給版面（否則欄高會被圖表撐住）；Highcharts 以 ResizeObserver 跟著容器重繪 -->
                   <div class="relative min-h-[320px] flex-1">
-                    <highcharts :options="areaChartOptions" class="absolute inset-0" />
+                    <Skeleton v-if="chartPending" width="100%" height="100%" borderRadius="0.75rem" class="!absolute inset-0" />
+                    <highcharts v-else :options="areaChartOptions" class="absolute inset-0" />
                   </div>
                 </div>
 
@@ -259,9 +262,10 @@
           </Card>
 
           <!-- 區間統計：最高、最低、最大回撤、距高點 -->
-          <Card v-if="stats" class="app-panel">
+          <Card v-if="stats || chartPending" class="app-panel">
             <template #content>
-              <dl class="dashboard-period-stats">
+              <Skeleton v-if="!stats" width="100%" height="4.5rem" />
+              <dl v-else class="dashboard-period-stats">
                 <div>
                   <dt>{{ $t('periodHigh') }}</dt>
                   <dd>{{ formatAmountWithCode(stats.high.y, { currency: displayCurrency }) }}</dd>
@@ -613,6 +617,9 @@ const selectedPeriod = ref('5d')
 
 // 後端回傳「最早交易日 ~ 今天」的完整資料，切換時間區間只在前端切片，避免重打 API
 const rawChartPoints = ref([])
+const chartLoading = ref(false)
+// 走勢圖要等 Yahoo，獨立顯示骨架、不擋整頁；切換幣別／篩選時手上已有舊圖，就留著等新資料
+const chartPending = computed(() => chartLoading.value && !rawChartPoints.value.length)
 const chartPoints = computed(() => filterByPeriod(rawChartPoints.value, selectedPeriod.value, p => p.x))
 // 區間漲跌用時間加權報酬，扣掉期間買賣的資金進出
 const periodChange = computed(() => twrChange(chartPoints.value))
@@ -733,8 +740,10 @@ const timeRangeOptionsWithGrowth = computed(() => timeRangeOptions.map(option =>
  * =======================*/
 async function getAllocation() {
   try {
-    if (!auth.user?.uid || !portfolioStore.currentPortfolio?.id) return
-    const data = await api.get(`/api/allocation?uid=${auth.user?.uid}&portfolio_id=${portfolioStore.currentPortfolio?.id}`)
+    const pid = portfolioStore.currentPortfolio?.id
+    if (!auth.user?.uid || !pid) return
+    const data = await api.get(`/api/allocation?uid=${auth.user?.uid}&portfolio_id=${pid}`)
+    if (pid !== portfolioStore.currentPortfolio?.id) return
     allocation.value = data
   } catch (e) {
     console.error('Error fetching allocation:', e)
@@ -743,32 +752,35 @@ async function getAllocation() {
 
 async function getDividends() {
   try {
-    const data = await api.get(`/api/dividends?uid=${auth.user?.uid}&portfolio_id=${portfolioStore.currentPortfolio?.id}`)
+    const pid = portfolioStore.currentPortfolio?.id
+    const data = await api.get(`/api/dividends?uid=${auth.user?.uid}&portfolio_id=${pid}`)
+    if (pid !== portfolioStore.currentPortfolio?.id) return
     dividends.value = data.map(item => ({ symbol: item.symbol, amount: item.shares * item.amount, date: item.date.slice(0, 10) }))
   } catch (e) {
     console.error('Error fetching dividends:', e)
   }
 }
+let loadId = 0
 async function loadData() {
+  const id = ++loadId
   isLoading.value = true
+  chartRequestId++ // 還在路上的舊走勢圖作廢
+  rawChartPoints.value = []
   if (portfolioStore.currentPortfolio == null) {
     isLoading.value = false
     return
   }
   try {
-    await holdingsStore.fetchHoldings()
-    if (holdingsStore.list.length === 0) {
-      rawChartPoints.value = []
-      return
-    }
-    // await transactionsStore.fetchTransactions()
-    await getAllocation()
-    await getDividends()
-    await fetchChartData()
+    // fetchTransactions 內含 holdings，並與 App.vue 共用進行中的請求
+    await Promise.all([transactionsStore.fetchTransactions(), getAllocation(), getDividends()])
   } catch (e) {
     console.error('Error fetching data:', e)
   } finally {
-    isLoading.value = false
+    // 載入途中又切換投資組合時，交給最後一次收尾
+    if (id === loadId) {
+      fetchChartData()
+      isLoading.value = false
+    }
   }
 }
 
@@ -1061,9 +1073,11 @@ async function fetchChartData() {
   const requestId = ++chartRequestId
   if (!auth.user?.uid || !portfolioStore.currentPortfolio?.id || holdingsStore.list.length === 0) {
     rawChartPoints.value = []
+    chartLoading.value = false
     return
   }
 
+  chartLoading.value = true
   try {
     const symbols = isFiltered.value ? `&symbols=${encodeURIComponent(selectedSymbols.value.join(','))}` : ''
     const data = await api.get(`/api/yahoo/holdings-chart?uid=${auth.user?.uid}&portfolio_id=${portfolioStore.currentPortfolio?.id}&currency=${displayCurrency.value}${symbols}`)
@@ -1073,6 +1087,8 @@ async function fetchChartData() {
       .sort((a, b) => a.x - b.x)
   } catch (e) {
     console.error('Error fetching total value chart data:', e)
+  } finally {
+    if (requestId === chartRequestId) chartLoading.value = false
   }
 }
 
@@ -1080,20 +1096,14 @@ async function fetchChartData() {
  *  Watchers & Init
  * =======================*/
 
-// Prevent multiple simultaneous data loads
-let isLoadingData = false;
-
 watch(
   () => [auth.user?.uid, portfolioStore.currentPortfolio?.id, portfolioStore.isInitializing],
   async ([uid, pid, isInitializing]) => {
-    console.log('Dashboard Watch User or Portfolio changed, reloading data...', isLoadingData)
     // portfolioStore 尚未確認是否有 portfolio 前，繼續顯示 skeleton，避免閃現空狀態畫面
     if (isInitializing) return
 
-    if (uid && pid && !isLoadingData) {
-      isLoadingData = true
+    if (uid && pid) {
       await loadData()
-      isLoadingData = false
     } else if (!pid) {
       isLoading.value = false
     }
@@ -1102,8 +1112,8 @@ watch(
 )
 
 watch(() => transactionsStore.list, async () => {
-  console.log('Dashboard Watch Transactions changed, reloading data...', isLoadingData)
-  if (!auth.user?.uid || !portfolioStore.currentPortfolio?.id || isLoadingData || transactionsStore.isLoading) {
+  // isLoading 期間不抓：loadData 收尾時會抓一次
+  if (!auth.user?.uid || !portfolioStore.currentPortfolio?.id || isLoading.value || transactionsStore.isLoading) {
     return
   }
 
@@ -1112,12 +1122,12 @@ watch(() => transactionsStore.list, async () => {
 
 // 第一筆交易後 holdings 才非同步出現，此時 transactions watcher 抓圖已被 holdings 為空擋掉，補抓一次
 watch(() => holdingsStore.list.length, (n, o) => {
-  if (n && !o && !isLoadingData) fetchChartData()
+  if (n && !o && !isLoading.value) fetchChartData()
 })
 
 // 走勢圖由後端用歷史匯率換算，切換顯示幣別或持股篩選要重抓
 watch([displayCurrency, selectedSymbols], () => {
-  if (!isLoadingData) fetchChartData()
+  if (!isLoading.value) fetchChartData()
 })
 </script>
 

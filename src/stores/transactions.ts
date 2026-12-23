@@ -104,18 +104,33 @@ export const useTransactionsStore = defineStore('transactions', () => {
     }))
   }
 
+  // 交易與持股並行抓。App 與各頁進場時會同時呼叫，同一個投資組合共用進行中的請求
+  let inFlight: { url: string; promise: Promise<void> } | null = null
   const fetchTransactions = async (): Promise<void> => {
     if (!uid.value || !portfolioId.value) return
-    try {
+    const url = `/api/transactions?uid=${uid.value}&portfolio_id=${portfolioId.value}`
+    if (inFlight?.url === url) return inFlight.promise
+
+    const load = async (): Promise<void> => {
       isLoading.value = true
-      const data = await api.get(
-        `/api/transactions?uid=${uid.value}&portfolio_id=${portfolioId.value}`
-      )
-      setTransactions(data.transactions)
-      holdingsStore.fetchHoldings()
-    } finally {
-      isLoading.value = false
+      try {
+        const request = api.get(url)
+        const holdings = holdingsStore.fetchHoldings()
+        const data = await request
+        // 等待期間已切到別的投資組合，舊回應丟掉
+        if (inFlight === current) setTransactions(data.transactions)
+        await holdings
+      } finally {
+        if (inFlight === current) {
+          inFlight = null
+          isLoading.value = false
+        }
+      }
     }
+    const current: { url: string; promise: Promise<void> } = { url, promise: Promise.resolve() }
+    inFlight = current
+    current.promise = load()
+    return current.promise
   }
 
   const deleteTransactions = async (ids: string[] = []): Promise<void> => {

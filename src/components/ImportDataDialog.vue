@@ -123,7 +123,6 @@ import { toIsoDate } from '@/utils/portfolioMetrics'
 import InputText from 'primevue/inputtext'
 import Papa from 'papaparse'
 import api from '@/utils/api'
-import * as XLSX from 'xlsx'
 import Message from 'primevue/message'
 import Paginator from 'primevue/paginator'
 import { useI18n } from 'vue-i18n';
@@ -283,7 +282,8 @@ function readCSV(file) {
 
 function readExcel(file) {
   const reader = new FileReader()
-  reader.onload = e => {
+  reader.onload = async e => {
+    const XLSX = await import('xlsx') // 很大，真的匯入 Excel 時才載
     const data = new Uint8Array(e.target.result)
     const workbook = XLSX.read(data, { type: 'array' })
     const sheet = workbook.Sheets[workbook.SheetNames[0]]

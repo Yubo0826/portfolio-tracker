@@ -133,12 +133,14 @@ export const useHoldingsStore = defineStore('holdings', () => {
   // 取得 holdings
   const fetchHoldings = async (): Promise<void> => {
     if (!uid.value || !portfolioId.value) return
+    const requestedId = portfolioId.value
     try {
       isLoading.value = true
       const data = await api.get(
-        `/api/holdings?uid=${uid.value}&portfolio_id=${portfolioId.value}`
+        `/api/holdings?uid=${uid.value}&portfolio_id=${requestedId}`
       )
-      setHoldings(data)
+      // 等待期間已切到別的投資組合，舊回應丟掉
+      if (portfolioId.value === requestedId) setHoldings(data)
     } catch (error) {
       console.error('Error fetching holdings:', error)
     } finally {

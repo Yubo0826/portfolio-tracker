@@ -68,6 +68,31 @@ describe('Transactions Store', () => {
       expect(store.isLoading).toBe(false)
     })
 
+    it('同時呼叫時共用同一個請求；切換投資組合後丟掉舊回應', async () => {
+      const store = useTransactionsStore()
+      const portfolioStore = usePortfolioStore()
+      const pending: Record<string, (value: unknown) => void> = {}
+      vi.mocked(api.get).mockImplementation((url: string) => url.startsWith('/api/transactions')
+        ? new Promise((resolve) => { pending[url.split('portfolio_id=')[1]] = resolve })
+        : Promise.resolve([]))
+      const row = (id: string) => ({ transactions: [{ id, symbol: 'AAPL', price: '1', fee: '0', shares: '1', transaction_type: 'buy' }] })
+
+      const first = store.fetchTransactions()
+      const second = store.fetchTransactions()
+      expect(vi.mocked(api.get).mock.calls.filter(([url]) => url.startsWith('/api/transactions'))).toHaveLength(1)
+
+      portfolioStore.currentPortfolio = { id: '2', name: 'B' }
+      const third = store.fetchTransactions()
+      pending['2'](row('new'))
+      await third
+      pending['1'](row('old'))
+      await Promise.all([first, second])
+
+      expect(store.list.map((tx) => tx.id)).toEqual(['new'])
+      expect(store.isLoading).toBe(false)
+      vi.mocked(api.get).mockReset()
+    })
+
     it('當沒有 uid 時不應該發送請求', async () => {
       const authStore = useAuthStore()
       authStore.user = null

@@ -27,8 +27,9 @@
             </div>
           </template>
           <template v-else-if="state === 'loading'">
-            <Skeleton width="4.5rem" height="1rem" class="mt-1" />
-            <Skeleton width="3rem" height="0.75rem" class="mt-1" />
+            <!-- 放在真正的文字行裡，載入前後同高 -->
+            <div class="market-strip__price"><Skeleton width="4.5rem" height="1rem" class="!inline-block align-middle" /></div>
+            <div class="market-strip__change"><Skeleton width="3rem" height="0.75rem" class="!inline-block align-middle" /></div>
           </template>
           <div v-else class="market-strip__price text-muted-color">--</div>
         </div>
