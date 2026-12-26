@@ -30,7 +30,7 @@ const CONTACT = 'yubo0826@gmail.com'
 
 // ponytail: 內容直接寫在這裡（同使用指南的 { zh, en } 寫法），只有這一頁用，不放進 lang.yaml
 const doc = {
-  updated: { zh: '最後更新：2026 年 11 月 25 日', en: 'Last updated: November 25, 2026' },
+  updated: { zh: '最後更新：2026 年 12 月 26 日', en: 'Last updated: December 26, 2026' },
   intro: {
     zh: 'StockBar 是個人開發、維護的投資組合追蹤工具。這份說明列出我們收集哪些資料、怎麼使用、會經過哪些第三方服務，以及你如何刪除自己的資料。',
     en: 'StockBar is a portfolio tracker built and maintained by an individual developer. This page explains what data we collect, how it is used, which third-party services it passes through, and how you can delete it.',
@@ -63,7 +63,7 @@ const doc = {
       items: [
         { zh: 'Google Firebase Authentication：處理 Google 登入。', en: 'Google Firebase Authentication: handles Google sign-in.' },
         { zh: 'Railway：網站前端、後端與資料庫的主機。', en: 'Railway: hosts the website, the backend and the database.' },
-        { zh: 'Yahoo Finance、Tiingo：查詢報價與搜尋股票，只送出股票代號，不含任何帳號資料。', en: 'Yahoo Finance and Tiingo: quotes and symbol search. Only ticker symbols are sent, never account data.' },
+        { zh: 'Yahoo Finance：查詢報價與搜尋股票，只送出股票代號，不含任何帳號資料。', en: 'Yahoo Finance: quotes and symbol search. Only ticker symbols are sent, never account data.' },
         { zh: 'Email 寄送服務：只在寄送你開啟的通知時使用，會收到你的信箱與通知內容。', en: 'Email delivery service: used only to send notifications you turned on; it receives your email address and the message.' },
         { zh: '你的瀏覽器會直接向 Google Fonts 與匯率 API 載入字型和匯率。這些服務會看到你的 IP 位址，但不會收到帳號資料。', en: 'Your browser loads fonts and exchange rates directly from Google Fonts and an exchange-rate API. These services see your IP address but receive no account data.' },
       ],

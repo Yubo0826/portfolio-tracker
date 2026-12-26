@@ -31,13 +31,6 @@ Base URL：本機開發 `http://localhost:3000`；正式環境使用 `VITE_API_U
 | POST | `/api/user/send-test-email` | 發送測試信件 | body: `to` |
 | POST | `/api/user/send-drift-alert-test` | 手動觸發所有投資組合的漂移檢查（同每日排程邏輯） | — |
 
-## `/api/search`（`routes/tiingo/search.js`）— 目前前端未呼叫
-
-| Method | Path | 說明 | 參數 |
-|---|---|---|---|
-| GET | `/api/search/symbols` | 透過 Tiingo API 搜尋股票代號 | query: `query` |
-| GET | `/api/search/price/:symbol` | 無日期時回傳 Yahoo 即時報價，有日期則回傳歷史資料 | params: `symbol`；query: `startDate, endDate` |
-
 ## `/api/holdings`（`routes/holdings.js`）
 
 | Method | Path | 說明 | 參數 |
